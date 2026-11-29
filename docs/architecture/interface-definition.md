@@ -105,7 +105,7 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | 형식 | 칸 |
 | --- | --- |
 | 처리 이력 | `historyId, itemId, name, type('소비' \| '폐기'), quantity, processedAt` (1년 지난 이력은 정리) |
-| 설정 | `soonDays`(임박 기준일, 기본 3, 1~7), `notify`(단말 알림 켜짐), `lastNotified`(마지막 알림 날짜) |
+| 설정 | `soonDays`(임박 기준일, 기본 3, 1\~7), `notify`(단말 알림 켜짐), `lastNotified`(마지막 알림 날짜) |
 | 상품 정보 캐시 | `barcode, name, category, source('Open Food Facts' \| '사용자 입력' 등), fetchedAt` |
 | 백업 파일 | `app: 'FridgeMate', schemaVersion, exportedAt, items, history, settings` (파일명 `fridgemate-backup-YYYYMMDD.json`) |
 

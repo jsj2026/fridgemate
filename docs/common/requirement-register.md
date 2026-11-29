@@ -25,20 +25,20 @@
 
 | SYS | 내용 | 하위 요구사항 | 할당 모듈 |
 | --- | --- | --- | --- |
-| SYS-001 | 보관 위치별 확인 | FUN-001~006 | MOD-C |
-| SYS-002 | 3가지 등록 수단 | FUN-007~022 | MOD-A |
-| SYS-003 | 상태 판정·임박 알림 | FUN-031~036 | MOD-C(판정), MOD-B(알림) |
-| SYS-004 | 소비·폐기 처리와 이력 | FUN-025~030 | MOD-B |
-| SYS-005 | 임박 재료 레시피 추천 | FUN-037~040 | MOD-C |
-| SYS-006 | 백업·복원 | FUN-041~043 | MOD-B |
-| SYS-007 | 오프라인 사용 | FUN-044~045 | MOD-C, MOD-A |
-| SYS-008~010 | 등록 10초, 목록 2초, 인식률 90% | NFR-PERF-001~003, NFR-REL-001 | MOD-A, MOD-C |
+| SYS-001 | 보관 위치별 확인 | FUN-001\~006 | MOD-C |
+| SYS-002 | 3가지 등록 수단 | FUN-007\~022 | MOD-A |
+| SYS-003 | 상태 판정·임박 알림 | FUN-031\~036 | MOD-C(판정), MOD-B(알림) |
+| SYS-004 | 소비·폐기 처리와 이력 | FUN-025\~030 | MOD-B |
+| SYS-005 | 임박 재료 레시피 추천 | FUN-037\~040 | MOD-C |
+| SYS-006 | 백업·복원 | FUN-041\~043 | MOD-B |
+| SYS-007 | 오프라인 사용 | FUN-044\~045 | MOD-C, MOD-A |
+| SYS-008\~010 | 등록 10초, 목록 2초, 인식률 90% | NFR-PERF-001\~003, NFR-REL-001 | MOD-A, MOD-C |
 | SYS-011 | 임박 안내 누락 없음 | NFR-REL-002 | MOD-C, MOD-B |
-| SYS-012 | 상품 DB 장애 시 직접 입력 | FUN-009~010, INT-003~004 | MOD-A |
-| SYS-013 | 모바일·PC 브라우저 실행 | NFR-PORT-001~004 | MOD-C |
-| SYS-014 | 개인정보 미수집·단말 저장 | DAT-011, NFR-SEC-002~003 | MOD-C |
-| SYS-015 | 무료 OSS·공개 데이터 | NFR-OSS-001~005 | 전체 |
-| SYS-016~017 | 가족 공유, 웹 푸시 | FUN-047~052 | R2 |
+| SYS-012 | 상품 DB 장애 시 직접 입력 | FUN-009\~010, INT-003\~004 | MOD-A |
+| SYS-013 | 모바일·PC 브라우저 실행 | NFR-PORT-001\~004 | MOD-C |
+| SYS-014 | 개인정보 미수집·단말 저장 | DAT-011, NFR-SEC-002\~003 | MOD-C |
+| SYS-015 | 무료 OSS·공개 데이터 | NFR-OSS-001\~005 | 전체 |
+| SYS-016\~017 | 가족 공유, 웹 푸시 | FUN-047\~052 | R2 |
 
 ## 3. 기능·데이터·인터페이스 요구사항
 
@@ -46,7 +46,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FUN-001 | 식재료를 냉장·냉동·실온 보관 위치 탭으로 구분하여 표시 | Must | R1 | MOD-C 이정남 | list.js, utils.js (PR #20) | 구현 | IT-BC-002 화면 확인, UT 예정 |
 | FUN-002 | 각 식재료의 품목명, 수량과 단위, 소비기한, D-day를 목록에 표시 | Must | R1 | MOD-C 이정남 | list.js, utils.js (PR #20) | 구현 | IT-BC-002 화면 확인, UT 예정 |
-| FUN-003 | 식재료 상태를 보관(D-7 이상), 여유(D-4~D-6), 임박(D-1~임박 기준일… | Must | R1 | MOD-C 이정남 | list.js, utils.js (PR #20) | 구현 | IT-BC-002 화면 확인, UT 예정 |
+| FUN-003 | 식재료 상태를 보관(D-7 이상), 여유(D-4\~D-6), 임박(D-1\~임박 기준일… | Must | R1 | MOD-C 이정남 | list.js, utils.js (PR #20) | 구현 | IT-BC-002 화면 확인, UT 예정 |
 | FUN-004 | 식재료 상태를 색상과 문자 라벨("임박 D-2", "오늘까지", "기한 지남")로 … | Must | R1 | MOD-C 이정남 | list.js, utils.js (PR #20) | 구현 | IT-BC-002 화면 확인, UT 예정 |
 | FUN-005 | 목록을 소비기한 임박순(기본값), 등록순, 이름순으로 정렬할 수 | Should | R1 | MOD-C 이정남 | list.js (feature/list-integration) | 구현 | 임박순·최근 등록순·이름순 (11/29 확인) |
 | FUN-006 | 품목명의 부분 일치로 식재료를 검색할 수 | Should | R1 | MOD-C 이정남 | list.js (feature/list-integration) | 구현 | 품목명 부분 일치 검색 (11/29 확인) |
@@ -78,8 +78,8 @@
 | FUN-032 | 임박·오늘까지 상태 식재료의 개수와 품목명을 목록 화면 상단 요약 영역에 표시 | Must | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동·스타일 재시험 Pass (#30, #31) |
 | FUN-033 | 기한 경과 식재료를 상단 요약 영역에 "확인 필요"로 별도 표시 | Must | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동·스타일 재시험 Pass (#30, #31) |
 | FUN-034 | 단말 알림 권한이 허용되어 있으면 하루 1회, 그날 첫 실행 시 임박 품목 요약을 … | Should | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동·스타일 재시험 Pass (#30, #31) |
-| FUN-035 | 사용자가 임박 기준일을 1~7일 범위에서 설정할 수 있게 해야 하며, 기본값은 3일… | Should | R1 | MOD-B 이지선 | settings.js (PR #28) | 구현 | IT-BC-003~005 Pass |
-| FUN-036 | 사용자가 단말 알림 사용 여부를 켜고 끌 수 | Should | R1 | MOD-B 이지선 | settings.js (PR #28) | 구현 | IT-BC-003~005 Pass |
+| FUN-035 | 사용자가 임박 기준일을 1\~7일 범위에서 설정할 수 있게 해야 하며, 기본값은 3일… | Should | R1 | MOD-B 이지선 | settings.js (PR #28) | 구현 | IT-BC-003\~005 Pass |
+| FUN-036 | 사용자가 단말 알림 사용 여부를 켜고 끌 수 | Should | R1 | MOD-B 이지선 | settings.js (PR #28) | 구현 | IT-BC-003\~005 Pass |
 | FUN-037 | 보유 식재료와 내장 레시피 데이터셋의 재료를 품목명으로 비교하여 보유 재료를 1개 … | Should | R1 | MOD-C 이정남 | recipe.js, data/recipes.js (PR #21, #22) | 구현 | UT 예정 |
 | FUN-038 | 추천 레시피를 임박·오늘까지 재료 사용 수가 많은 순으로 정렬 | Should | R1 | MOD-C 이정남 | recipe.js, data/recipes.js (PR #21, #22) | 구현 | UT 예정 |
 | FUN-039 | 레시피별로 보유 재료와 부족한 재료를 구분하여 표시 | Should | R1 | MOD-C 이정남 | recipe.js, data/recipes.js (PR #21, #22) | 구현 | UT 예정 |
@@ -159,7 +159,7 @@
 | NFR-PORT-004 | 배포 방식 | Must | R1 | 브라우저별 실행 확인 |
 | NFR-MNT-001 | 기능별 소스 파일 분리 | Should | R1 | 기능별 js 파일 분리 확인 (구현) |
 | NFR-MNT-002 | 핵심 로직 단위시험 | Should | R1 | 저장소 구조·PR 기록 검사 |
-| NFR-MNT-003 | 변경 반영 절차 | Must | R1 | GitHub Issue → PR → 리뷰 → Merge 기록 (PR #2~#37) |
+| NFR-MNT-003 | 변경 반영 절차 | Must | R1 | GitHub Issue → PR → 리뷰 → Merge 기록 (PR #2\~#37) |
 | NFR-MNT-004 | 데이터 스키마 변경 대응 | Should | R1 | 저장소 구조·PR 기록 검사 |
 | NFR-OSS-001 | 사용 OSS 목록화 | Must | R1 | OSS 목록·라이선스 검사 |
 | NFR-OSS-002 | 라이선스 확인 | Must | R1 | OSS 목록·라이선스 검사 |
