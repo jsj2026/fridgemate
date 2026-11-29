@@ -79,18 +79,18 @@ IT-BC-004~006은 이지선님이 PR #27에 정리한 "다른 담당자들과 맞
 | Issue | 내용 | 유형 | 심각도 | 담당 | 상태 |
 | --- | --- | --- | --- | --- | --- |
 | [#35](https://github.com/jsj2026/fridgemate/issues/35) | MOD-A 바코드·OCR 앱 미연결 | 미통합 | Critical | 이석환 | Open |
-| [#30](https://github.com/jsj2026/fridgemate/issues/30) | 알림 필터가 목록에 적용되지 않음 | Protocol/API (인터페이스 미사용) | Major | 이정남 | Open |
-| [#31](https://github.com/jsj2026/fridgemate/issues/31) | 알림 요약 화면 스타일 누락 | Configuration (공통 CSS) | Minor | 이정남 | Open |
-| [#32](https://github.com/jsj2026/fridgemate/issues/32) | "유통기한" 문구 잔존 | Data (용어) | Minor | 이정남 | Open |
-| [#33](https://github.com/jsj2026/fridgemate/issues/33) | 인터페이스 정의서 필드명이 코드와 다름 (location ↔ storage) | Data Contract | Minor | 이정남 | Open |
+| [#30](https://github.com/jsj2026/fridgemate/issues/30) | 알림 필터·일괄 처리가 목록과 연결되지 않음 | Protocol/API (인터페이스 미사용) | Major | 이정남 | 수정 (재시험 Pass) |
+| [#31](https://github.com/jsj2026/fridgemate/issues/31) | 알림 요약 화면 스타일 누락 | Configuration (공통 CSS) | Minor | 이정남 | 수정 (재시험 Pass) |
+| [#32](https://github.com/jsj2026/fridgemate/issues/32) | "유통기한" 문구 잔존 | Data (용어) | Minor | 이정남 | 수정 (재시험 Pass) |
+| [#33](https://github.com/jsj2026/fridgemate/issues/33) | 인터페이스 정의서 필드명이 코드와 다름 (location ↔ storage) | Data Contract | Minor | 이정남 | 수정 (PR #37) |
 
 ## 7. 재시험 (Retest)
 
 | 대상 | 재시험 내용 | 결과 |
 | --- | --- | --- |
-| #30 | 알림 요약 줄 클릭 → 목록이 임박·만료 품목만 표시 | 수정 후 기록 |
-| #31 | 알림 줄 색 구분, 선택된 숫자 칸 표시 | 수정 후 기록 |
-| #32 | 화면 전체 "유통기한" 검색 0건 | 수정 후 기록 |
+| #30 | 알림 요약 줄 클릭 → 목록이 임박·만료 품목만 표시 / 여러 개 선택 → 일괄 처리 창 | **Pass** (11/29, 시험 브랜치 feature/list-integration: 임박 필터 시 요거트·우유 2건만 표시, 2개 선택 → "여러 개 처리" 창 열림) |
+| #31 | 알림 줄 색 구분, 선택된 숫자 칸 표시 | **Pass** (11/29, 화면 확인) |
+| #32 | 화면 전체 "유통기한" 검색 0건 | **Pass** (11/29, js·index.html 검색 0건) |
 | #35 | Step-2, Step-3 전체 | MOD-A PR 후 기록 |
 
 ## 8. 종료 조건 (Exit)
@@ -99,6 +99,6 @@ IT-BC-004~006은 이지선님이 PR #27에 정리한 "다른 담당자들과 맞
 | --- | --- |
 | Critical Defect 0 | **미충족** (#35 Open) |
 | 필수 통합 시험(IT-AC, IT-ABC) Pass | **미수행** |
-| Major Defect 조치 | 미충족 (#30 Open) |
+| Major Defect 조치 | 충족 (#30 수정) |
 
 종료 조건을 충족하면 이 문서를 v1.0으로 확정하고, 형상관리(configuration-status.md)에 BL-L5로 기록한다.

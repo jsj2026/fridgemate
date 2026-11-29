@@ -70,8 +70,8 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | `day:changed` | app.js (자정 지남) | app.js | 오늘 날짜 | 구현 |
 | `tab:show` | app.js | 탭을 가진 모듈 | 탭 이름 | 구현 |
 | `item:select` | list (MOD-C) | process (MOD-B) | itemId | 구현 |
-| `items:batch` | list (MOD-C) | process (MOD-B) 일괄 처리 | itemId 배열 | **list에서 미발생 → #30** |
-| `fm:filter` (document 이벤트) | alert (MOD-B) | list (MOD-C) | `{status: 'soon' \| 'over' \| null}` | **list에서 미구독 → #30** |
+| `items:batch` | list (MOD-C) | process (MOD-B) 일괄 처리 | itemId 배열 | 구현 (#30 수정) |
+| `fm:filter` (document 이벤트) | alert (MOD-B) | list (MOD-C) | `{status: 'soon' \| 'over' \| null}` | 구현 (#30 수정) |
 | `fm:data-changed` (document 이벤트) | backup (MOD-B) | - | `{source, mode}` | 구현 (복원 알림) |
 
 ### 3.3 모듈 공개 함수
@@ -80,7 +80,7 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | --- | --- | --- | --- |
 | MOD-A | `FM.barcode.start(done)` | 바코드를 읽고 `done({barcode, name, category})`, 취소 시 `done(null)` | **구현 중 → #35** |
 | MOD-A | `FM.ocr.start(done)` | 사진에서 소비기한을 읽고 사용자가 확인한 날짜로 `done('YYYY-MM-DD')`, 취소 시 `done(null)` | **구현 중 → #35** |
-| MOD-B | `FM._modules.alert.matches(item)` | 현재 알림 필터에 맞는지 (필터 없으면 true) | 구현, list 연결 필요 (#30) |
+| MOD-B | `FM._modules.alert.matches(item)` | 현재 알림 필터에 맞는지 (필터 없으면 true) | 구현, 목록에서 사용 (#30 수정) |
 | MOD-B | `FM._modules.alert.getFilter()` | 현재 필터 `'soon'`, `'over'`, `null` | 구현 |
 | MOD-B | `FM._modules.alert.requestPermission()` | 브라우저 알림 권한 요청 (사용자 클릭 안에서) | 구현 |
 

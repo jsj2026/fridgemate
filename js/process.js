@@ -106,7 +106,7 @@
               '<label style="flex:2">수량<input name="quantity" type="number" min="0" step="any" value="' + esc(it.quantity) + '"></label>' +
               '<label style="flex:1">단위<input name="unit" value="' + esc(it.unit) + '"></label>' +
             '</div>' +
-            '<label>유통기한<input name="expiryDate" type="date" value="' + esc(it.expiryDate) + '"></label>' +
+            '<label>소비기한<input name="expiryDate" type="date" value="' + esc(it.expiryDate) + '"></label>' +
           '</form>' +
           '<p class="muted" data-err style="color:#d33;min-height:1em"></p>' +
           '<button class="btn block" data-act="saveEdit">저장</button>' +
@@ -179,7 +179,7 @@
           const expiryDate = f.expiryDate.value;
           if (!name) return showErr('이름을 입력해 주세요.');
           if (!(quantity > 0)) return showErr('수량은 0보다 커야 해요.');
-          if (!expiryDate) return showErr('유통기한을 골라 주세요.');
+          if (!expiryDate) return showErr('소비기한을 골라 주세요.');
           FM.store.updateItem(it.itemId, {
             name: name,
             storage: f.storage.value,
