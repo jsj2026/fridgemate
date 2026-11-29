@@ -1,73 +1,65 @@
-# [모듈 설계] 공통 기반·목록·상태·레시피 모듈
+# [모듈 설계] MOD-C 공통 기반·목록·레시피 모듈
 
 - 담당: 이정남
-- 역할: 모든 모듈이 쓰는 메시지 버스와 공통 저장소를 만들고, 식재료 목록 표시와 소비기한 상태 판정, 레시피 추천을 맡는다. 마지막에 모듈을 통합·배포한다.
-- 메시지 형식과 데이터 형식은 [인터페이스 정의서](../architecture/interface-definition.md)를 따른다.
+- 역할: 모든 모듈이 쓰는 공통 저장소·공통 도구·화면 틀을 만들고, 식재료 목록과 상태 표시, 레시피 추천을 맡는다. 마지막에 세 모듈을 통합·배포한다.
+- 함수·이벤트·데이터 형식은 [인터페이스 정의서 v1.0](../architecture/interface-definition.md)을 따른다.
+- 변경 이력: v0.1(11/1, PR #23) → v1.0 실제 구현 기준 정정(Issue #33)
 
 ## 1. 계층 위치
 
 | 영역·계층 | 이 모듈이 맡는 부분 |
 | --- | --- |
-| 외부 시설 | 브라우저 IndexedDB, Service Worker, 테스트용 샘플 데이터 |
-| L2–L3 메시지·저장 | 메시지 버스(bus), 공통 저장소(store) |
-| L4–L5 AI·분석 | 레시피 추천(recipe) |
-| L6 업무·알림 | 상태 판정(status): 정상·임박·만료 |
-| L7 화면 | 홈·식재료 목록(list), 레시피 추천 화면, 공통 화면 틀 |
-| 공통 기반 | 오류 로그, GitHub PR 관리, 통합·배포 |
+| 외부 시설 | 브라우저 localStorage, 앱 내장 샘플 식재료 |
+| L2–L3 데이터 | 공통 저장소 `FM.store` (storage.js), 변경 이벤트 `FM.emit`/`FM.on` (utils.js) |
+| L4–L5 분석 | 레시피 추천 (recipe.js, data/recipes.js) |
+| L6 업무 | 소비기한 상태 판정 `FM.util.status` (utils.js), 날짜가 바뀌면 다시 판정 (app.js) |
+| L7 화면 | 화면 틀·탭 (index.html, app.js), 식재료 목록 (list.js), 공통 스타일 (style.css) |
+| 공통 기반 | GitHub PR 관리, 통합 시험, GitHub Pages 배포 |
 
 ## 2. 담당 요구사항
 
-| 요구사항 ID | 내용 |
-| --- | --- |
-| FR-ING-02 | 소비기한 임박 순 목록 |
-| FR-ING-03 | 보관 위치·카테고리 필터 |
-| FR-ING-04 | 이름 검색 |
-| FR-ING-07 | 정상·임박·만료 색상 표시 |
-| FR-RCP-01 | 보유 식재료 기반 레시피 추천 |
-| FR-RCP-02 | 임박 식재료 우선 추천 |
-| FR-RCP-03 | 보유·부족 재료 구분 표시 |
-| NFR-PER-01 | 목록 100건 2초 이내 표시 |
-
-## 3. 받는 메시지
-
-| 보내는 쪽 | 메시지 종류 | 받는 모듈 | 내용 |
+| 요구사항 ID | 내용 | 파일 | 상태 |
 | --- | --- | --- | --- |
-| 모든 모듈 | (모든 메시지) | bus | 6칸 검사 후 전달 |
-| register | INGREDIENT_ADD_REQUESTED / INGREDIENT_UPDATE_REQUESTED | store | 식재료 저장 |
-| process | INGREDIENT_STATUS_UPDATE_REQUESTED | store | 상태 변경 |
-| list, status, recipe | INGREDIENTS_QUERY | store | 목록 조회 |
-| settings, status | SETTINGS_QUERY | store | 설정 조회 |
-| settings | SETTINGS_CHANGED | store, status | 설정 저장, 다시 판정 |
-| backup | EXPORT_REQUESTED / IMPORT_REQUESTED | store | 백업·복원 |
-| store | INGREDIENTS_CHANGED | list, status, recipe | 다시 조회 |
-| status | STATUS_UPDATED | list, recipe | 상태 표시, 추천 갱신 |
+| FUN-001~004 | 보관 위치 탭, 품목·수량·소비기한·D-day, 상태 5단계 판정과 색·라벨 표시 | list.js, utils.js | 구현 (PR #20) |
+| FUN-005 | 정렬 (임박순·등록순·이름순) | list.js | 임박순만 구현, 나머지 TODO |
+| FUN-006 | 품목명 검색 | list.js | TODO |
+| FUN-016 | 필수값 검사 | storage.js | 구현 (저장 시 검사) |
+| FUN-031 | 앱 실행·날짜 변경 시 상태 다시 판정 | app.js | 구현 |
+| FUN-037~040 | 보유 재료 레시피, 임박 재료 우선, 보유·부족 재료 표시, 결과 없음 안내 | recipe.js | 구현 (PR #21, #22) |
 
-## 4. 보내는 메시지
+## 3. 제공하는 인터페이스
 
-| 보내는 모듈 | 메시지 종류 | 받는 쪽 | 내용 |
+| 구분 | 함수·이벤트 | 사용하는 모듈 |
+| --- | --- | --- |
+| 저장소 | `addItem`, `getItems`, `getItem`, `updateItem`, `removeItem` | MOD-A, MOD-B, 목록, 레시피 |
+| 저장소 | `addHistory`, `getHistory`, `getSettings`, `saveSettings` | MOD-B |
+| 저장소 | `getProduct`, `saveProduct` | MOD-A |
+| 저장소 | `exportAll`, `importAll` | MOD-B |
+| 공통 도구 | `FM.util.status`, `dday`, `today`, `escape`, `uuid`, `findFood`, `toast`, `openSheet`, `closeSheet` | 전 모듈 |
+| 모듈 등록 | `FM.register(이름, {init, render})` | 전 모듈 |
+| 이벤트 | `items:changed`, `settings:changed`, `history:changed`, `day:changed`, `tab:show` | 전 모듈 (app.js가 받아 화면 갱신) |
+| 이벤트 | `item:select` (목록 → 처리) | MOD-B |
+
+## 4. 사용하는 인터페이스
+
+| 대상 | 함수·이벤트 | 내용 | 상태 |
 | --- | --- | --- | --- |
-| store | INGREDIENT_SAVED / INGREDIENT_SAVE_FAILED | register | 저장 결과 |
-| store | INGREDIENTS_LIST / SETTINGS_LOADED | 요청한 모듈 | 조회 결과 |
-| store | INGREDIENTS_CHANGED | list, status, recipe | 식재료 변경 알림 |
-| store | EXPORT_DATA / IMPORT_DONE / IMPORT_FAILED | backup | 백업·복원 결과 |
-| status | STATUS_UPDATED | list, recipe | 식재료별 남은 일수·상태 |
-| status | EXPIRY_ALERT_LIST | notify | 임박·만료 목록 |
-| list | CONSUME_REQUESTED / DISCARD_REQUESTED | process | 소비·폐기 요청 |
-| list | INGREDIENT_EDIT_REQUESTED | register | 수정 화면 열기 |
+| MOD-B 알림 | `FM._modules.alert.matches(item)`, `fm:filter` | 알림 필터를 목록에 적용 | **미연결 → #30** |
+| MOD-B 처리 | `items:batch` 발생 | 여러 개 선택 → 일괄 처리 | **미구현 → #30** |
 
 ## 5. 화면 구성
 
 | 화면 | 주요 요소 |
 | --- | --- |
-| 홈·식재료 목록 | 임박 순 카드 목록(이름, 남은 일수, 상태 색), 보관 위치 탭(전체·냉장·냉동·실온), 검색창, [+ 등록] 버튼, 카드별 [소비] [폐기] [수정] |
-| 레시피 추천 | 추천 레시피 목록(임박 재료 사용 표시), 보유·부족 재료 구분 |
-| 공통 화면 틀 | 하단 메뉴(홈, 레시피, 설정), 알림 배너 자리 |
+| 홈·식재료 목록 | 보관 위치 탭(전체·냉장·냉동·실온, 개수 표시), 임박순 카드(품목명, 수량, D-day, 상태 색·라벨), 항목 누르면 처리 창 |
+| 레시피 추천 | 임박 재료 사용 순 레시피, 보유·부족 재료 구분, 상세(재료 양·양념·요리 순서·팁) |
+| 공통 화면 틀 | 하단 탭(목록·등록·레시피·설정), 처리 창 자리(sheet), 안내 메시지(toast), 오프라인 표시 |
 
-## 6. 외부 연계
+## 6. 외부 연계와 배포
 
 | 대상 | 용도 |
 | --- | --- |
-| IndexedDB | 식재료·설정 저장 |
-| Service Worker | 오프라인 실행 (PWA) |
-| 레시피 데이터 | 앱 내장 JSON (R1) |
-| 테스트 데이터 | 샘플 식재료 JSON (정상·임박·만료 섞어서) |
+| localStorage | 식재료·이력·설정·상품 캐시 저장 (키 `fm.v1`) |
+| 레시피 데이터 | 앱 내장 data/recipes.js (11개) |
+| 품목 사전 | 앱 내장 data/foods.js (분류·자동완성) |
+| GitHub Pages | https://jsj2026.github.io/fridgemate/ 배포 |
