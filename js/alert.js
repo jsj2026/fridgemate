@@ -107,7 +107,7 @@
     const parts = [];
     if (g.urgent.length) parts.push('임박 ' + g.urgent.length + '개 · ' + nameList(g.urgent, false));
     if (g.over.length) parts.push('확인 필요 ' + g.over.length + '개 · ' + nameList(g.over, false));
-    show('Fridgmate 유통기한 알림', parts.join('\n'));
+    show('FridgeMate 소비기한 알림', parts.join('\n'));
     saveSettings({ lastNotified: t });
   }
 

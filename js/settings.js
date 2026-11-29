@@ -50,7 +50,7 @@
       '<div class="setting-row">' +
         '<label for="soon-days"><b>임박 알림 기준</b></label> ' +
         '<select id="soon-days">' + options + '</select>' +
-        '<p class="setting-help">유통기한이 <b>' + days + '일</b> 이내로 남으면 "임박"으로 표시해요.</p>' +
+        '<p class="setting-help">소비기한이 <b>' + days + '일</b> 이내로 남으면 "임박"으로 표시해요.</p>' +
       '</div>' +
 
       // FUN-036 알림 켜기·끄기

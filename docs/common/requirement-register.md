@@ -16,7 +16,7 @@
 
 | 구현 | 부분 | 미구현 | 합계 |
 | --- | --- | --- | --- |
-| 37 | 7 | 19 | 63 |
+| 40 | 5 | 18 | 63 |
 
 **R1 Must 중 미완료**: FUN-007, FUN-008, FUN-009, FUN-010, INT-001, INT-002, INT-003, INT-004  
 대부분 MOD-A 바코드 기능(#35)이다. 최종 제출 전까지 Must 미완료 0건(Trace Gap 0)이 목표다.
@@ -48,8 +48,8 @@
 | FUN-002 | 각 식재료의 품목명, 수량과 단위, 소비기한, D-day를 목록에 표시 | Must | R1 | MOD-C 이정남 | list.js, utils.js (PR #20) | 구현 | IT-BC-002 화면 확인, UT 예정 |
 | FUN-003 | 식재료 상태를 보관(D-7 이상), 여유(D-4~D-6), 임박(D-1~임박 기준일… | Must | R1 | MOD-C 이정남 | list.js, utils.js (PR #20) | 구현 | IT-BC-002 화면 확인, UT 예정 |
 | FUN-004 | 식재료 상태를 색상과 문자 라벨("임박 D-2", "오늘까지", "기한 지남")로 … | Must | R1 | MOD-C 이정남 | list.js, utils.js (PR #20) | 구현 | IT-BC-002 화면 확인, UT 예정 |
-| FUN-005 | 목록을 소비기한 임박순(기본값), 등록순, 이름순으로 정렬할 수 | Should | R1 | MOD-C 이정남 | list.js | 부분 | 임박순만 구현, 등록순·이름순 미구현 |
-| FUN-006 | 품목명의 부분 일치로 식재료를 검색할 수 | Should | R1 | MOD-C 이정남 | list.js | 미구현 | 검색 미구현 |
+| FUN-005 | 목록을 소비기한 임박순(기본값), 등록순, 이름순으로 정렬할 수 | Should | R1 | MOD-C 이정남 | list.js (feature/list-integration) | 구현 | 임박순·최근 등록순·이름순 (11/29 확인) |
+| FUN-006 | 품목명의 부분 일치로 식재료를 검색할 수 | Should | R1 | MOD-C 이정남 | list.js (feature/list-integration) | 구현 | 품목명 부분 일치 검색 (11/29 확인) |
 | FUN-007 | 단말 카메라 영상에서 EAN-13, EAN-8, UPC-A 바코드를 인식 | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 구현 중 |
 | FUN-008 | 인식한 바코드로 상품 정보 캐시와 공개 상품 DB를 차례로 조회하여 상품명과 분류를… | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 구현 중 |
 | FUN-009 | 바코드가 10초 동안 인식되지 않거나 카메라 권한이 거부되면 바코드 번호 직접 입력… | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 구현 중 |
@@ -73,11 +73,11 @@
 | FUN-027 | 식재료를 "소비" 또는 "폐기"로 처리하고 현재 목록에서 제외 | Must | R1 | MOD-B 이지선 | process.js (PR #26) | 구현 | PR #26 리뷰 확인, UT 예정 |
 | FUN-028 | 처리 시 품목명, 처리 유형, 처리 수량, 처리 일시를 이력으로 저장 | Must | R1 | MOD-B 이지선 | process.js (PR #26) | 구현 | PR #26 리뷰 확인, UT 예정 |
 | FUN-029 | 일부 수량만 처리하면 남은 수량을 갱신하고 식재료를 목록에 유지 | Should | R1 | MOD-B 이지선 | process.js (PR #26) | 구현 | PR #26 리뷰 확인, UT 예정 |
-| FUN-030 | 여러 식재료를 선택하여 한 번에 소비 또는 폐기로 처리할 수 | Should | R1 | MOD-B 이지선 | process.js (PR #26) + list.js | 부분 | list에서 items:batch 미발생 → #30 |
+| FUN-030 | 여러 식재료를 선택하여 한 번에 소비 또는 폐기로 처리할 수 | Should | R1 | MOD-B 이지선 | process.js (PR #26) + list.js | 구현 | 목록 "여러 개 선택" → items:batch (#30 재시험 Pass) |
 | FUN-031 | 앱 실행 시와 실행 중 단말 날짜가 바뀐 시점에 모든 식재료의 상태를 다시 판정 | Must | R1 | MOD-C 이정남 | app.js day:changed (PR #20) | 구현 | UT 예정 |
-| FUN-032 | 임박·오늘까지 상태 식재료의 개수와 품목명을 목록 화면 상단 요약 영역에 표시 | Must | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동 #30, 스타일 #31 |
-| FUN-033 | 기한 경과 식재료를 상단 요약 영역에 "확인 필요"로 별도 표시 | Must | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동 #30, 스타일 #31 |
-| FUN-034 | 단말 알림 권한이 허용되어 있으면 하루 1회, 그날 첫 실행 시 임박 품목 요약을 … | Should | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동 #30, 스타일 #31 |
+| FUN-032 | 임박·오늘까지 상태 식재료의 개수와 품목명을 목록 화면 상단 요약 영역에 표시 | Must | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동·스타일 재시험 Pass (#30, #31) |
+| FUN-033 | 기한 경과 식재료를 상단 요약 영역에 "확인 필요"로 별도 표시 | Must | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동·스타일 재시험 Pass (#30, #31) |
+| FUN-034 | 단말 알림 권한이 허용되어 있으면 하루 1회, 그날 첫 실행 시 임박 품목 요약을 … | Should | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동·스타일 재시험 Pass (#30, #31) |
 | FUN-035 | 사용자가 임박 기준일을 1~7일 범위에서 설정할 수 있게 해야 하며, 기본값은 3일… | Should | R1 | MOD-B 이지선 | settings.js (PR #28) | 구현 | IT-BC-003~005 Pass |
 | FUN-036 | 사용자가 단말 알림 사용 여부를 켜고 끌 수 | Should | R1 | MOD-B 이지선 | settings.js (PR #28) | 구현 | IT-BC-003~005 Pass |
 | FUN-037 | 보유 식재료와 내장 레시피 데이터셋의 재료를 품목명으로 비교하여 보유 재료를 1개 … | Should | R1 | MOD-C 이정남 | recipe.js, data/recipes.js (PR #21, #22) | 구현 | UT 예정 |
