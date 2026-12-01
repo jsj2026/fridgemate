@@ -34,6 +34,8 @@
       '    <div class="field"><label for="reg-date">소비기한</label><input class="input" id="reg-date" type="date"></div>' +
       '  </div>' +
       '  <input type="hidden" id="reg-barcode-value">' +
+      '  <input type="hidden" id="reg-category">' +
+      '  <div class="card" id="reg-barcode-info" role="status" style="margin:0;padding:10px 12px;font-size:.88rem" hidden></div>' +
       '  <p class="muted" id="reg-error" role="alert" style="color:var(--today);margin:0" hidden></p>' +
       '  <button class="btn primary block" type="submit">저장</button>' +
       '</form>';
@@ -43,7 +45,58 @@
     document.getElementById('reg-form').reset();
     document.getElementById('reg-date').value = FM.util.addDays(7);
     document.getElementById('reg-barcode-value').value = '';
+    document.getElementById('reg-category').value = '';
     document.getElementById('reg-error').hidden = true;
+    clearMissing();
+    document.getElementById('reg-barcode-info').hidden = true;
+  }
+
+  /* ---------- 바코드 조회 결과 반영 (FUN-008, FUN-010, FUN-055) ---------- */
+  const FIELD_ID = { name: 'reg-name', expiryDate: 'reg-date', quantity: 'reg-qty', unit: 'reg-unit', storage: 'reg-storage' };
+  const FIELD_LABEL = { name: '품목명', expiryDate: '소비기한', quantity: '수량', unit: '단위', storage: '보관 위치' };
+
+  function markMissing(key) {
+    const el = document.getElementById(FIELD_ID[key]);
+    el.style.borderColor = 'var(--today)';
+    el.style.boxShadow = '0 0 0 2px var(--today-bg)';
+    el.setAttribute('aria-invalid', 'true');
+    el.dataset.missing = '1';
+  }
+  function clearMissing(el) {
+    const list = el ? [el] : Object.keys(FIELD_ID).map(function (k) { return document.getElementById(FIELD_ID[k]); });
+    list.forEach(function (x) {
+      if (!x || !x.dataset.missing) return;
+      x.style.borderColor = ''; x.style.boxShadow = ''; x.removeAttribute('aria-invalid'); delete x.dataset.missing;
+    });
+  }
+
+  function applyBarcode(r) {
+    if (!r) return;
+    // 이전 상품 값을 재사용하지 않도록 폼을 먼저 비운다 (FUN-010)
+    resetForm();
+    const $ = function (id) { return document.getElementById(id); };
+    $('reg-barcode-value').value = r.barcode || '';
+    $('reg-category').value = r.category || '';
+    $('reg-name').value = r.name || '';
+    $('reg-date').value = r.expiryDate || '';          // 없으면 빈칸 (권장 보관기간으로 자동 대체 안 함, FUN-015)
+    $('reg-qty').value = r.quantity !== '' && r.quantity != null ? r.quantity : '';
+    $('reg-unit').value = r.unit || '';
+    if (r.storage) $('reg-storage').value = r.storage;
+
+    const missing = (r.missing || []).filter(function (k) { return k !== 'storage' || !r.found; });
+    missing.forEach(markMissing);
+
+    const info = $('reg-barcode-info');
+    let msg;
+    if (r.reason === 'db-error') msg = '상품 정보를 불러오지 못했어요. 모든 칸을 직접 입력해 주세요.';
+    else if (!r.found) msg = '등록되지 않은 바코드예요. 모든 칸을 직접 입력해 주세요.';
+    else if (missing.length) msg = '빨간 칸(' + missing.map(function (k) { return FIELD_LABEL[k]; }).join(', ') + ')을 직접 입력해 주세요.';
+    else msg = '상품 정보를 채웠어요. 확인 후 저장해 주세요.';
+    const detail = r.found ? [r.brand, r.category, r.volume].filter(Boolean).join(' · ') : '';
+    info.innerHTML = '<b>' + FM.util.escape(r.barcode) + '</b>' + (detail ? ' · ' + FM.util.escape(detail) : '') +
+      '<br>' + FM.util.escape(msg);
+    info.hidden = false;
+    if (missing.length) $(FIELD_ID[missing[0]]).focus();
   }
 
   function init() {
@@ -62,15 +115,13 @@
       document.getElementById('reg-date').value = FM.util.addDays(f.days);
     });
 
+    // 빈칸을 채우면 강조 표시 해제
+    document.getElementById('reg-form').addEventListener('input', function (e) { if (e.target.value) clearMissing(e.target); });
+
     // 바코드 (js/barcode.js)
     document.getElementById('reg-barcode').addEventListener('click', function () {
       if (FM.barcode && FM.barcode.start) {
-        FM.barcode.start(function (result) {
-          // result: { barcode, name, category } (barcode.js에서 정해서 넘겨주세요)
-          if (!result) return;
-          document.getElementById('reg-barcode-value').value = result.barcode || '';
-          if (result.name) document.getElementById('reg-name').value = result.name;
-        });
+        FM.barcode.start(applyBarcode);
       } else FM.util.toast('바코드 기능은 준비 중이에요.');
     });
 
@@ -93,7 +144,8 @@
         unit: document.getElementById('reg-unit').value.trim() || '개',
         storage: document.getElementById('reg-storage').value,
         expiryDate: document.getElementById('reg-date').value,
-        barcode: document.getElementById('reg-barcode-value').value
+        barcode: document.getElementById('reg-barcode-value').value,
+        category: document.getElementById('reg-category').value
       });
       const err = document.getElementById('reg-error');
       if (!r.ok) { err.textContent = r.error; err.hidden = false; return; }
