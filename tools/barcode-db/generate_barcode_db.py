@@ -7,6 +7,7 @@
   test/answer-key.csv          수동 입력 시험용 정답표 (DB에 넣지 않음)
   images/<barcode>.png         바코드 라벨 이미지 100장
   print/barcode-sheet.pdf      A4 인쇄용 시트 (3열 x 7행)
+  print/barcode-phone-test.pdf 휴대폰 카메라 시험지 (안내 + 앱 QR, 2열 x 5행 큰 바코드, 기록란)
 
 사용: python3 generate_barcode_db.py <OUT 디렉터리>
 의존: Pillow, reportlab, 한글 글꼴(WenQuanYi Zen Hei 또는 Noto CJK)
@@ -342,6 +343,111 @@ def render_pdf(products, path, font_path):
     c.save()
 
 
+APP_PREVIEW_URL = "https://raw.githack.com/jsj2026/fridgemate/feature/barcode-demo-db/index.html"
+APP_URL = "https://jsj2026.github.io/fridgemate/"
+
+
+def render_pdf_phone(products, path, font_path, app_url=APP_PREVIEW_URL):
+    """휴대폰 카메라 시험용 큰 바코드 시트 (TC-01). A4, 2열 x 5행, 막대 0.5mm(표준의 약 150%)."""
+    from reportlab.graphics.barcode.qr import QrCodeWidget
+    from reportlab.graphics.shapes import Drawing
+    from reportlab.graphics import renderPDF
+    pdfmetrics.registerFont(TTFont("KR", font_path, subfontIndex=0))
+    F = "KR"
+    c = canvas.Canvas(path, pagesize=A4)
+    c.setTitle("FridgeMate 휴대폰 바코드 시험지")
+    pw, ph = A4
+
+    # 1쪽: 안내 + 앱 QR
+    y = ph - 25 * mm
+    c.setFont(F, 18); c.drawString(20 * mm, y, "FridgeMate 휴대폰 바코드 시험지 (TC-01)")
+    y -= 10 * mm
+    c.setFont(F, 10)
+    lines = [
+        "1. 이 PDF는 반드시 '실제 크기(100%)'로 인쇄하세요. '페이지에 맞춤'은 끄고, 컬러로 인쇄합니다.",
+        "2. 휴대폰으로 아래 QR을 찍어 앱을 엽니다. (크롬 또는 사파리, 카메라 권한 허용)",
+        "3. 하단 '등록' 탭 > '바코드로 등록'을 누르고 바코드를 네모 칸 안에 맞춥니다.",
+        "4. 결과를 각 칸의 기록란에 표시합니다: 인식 성공/실패, 걸린 시간, 화면 값 일치 여부.",
+        "5. 청색(소비기한 누락)은 소비기한 칸, 적색(식품명 누락)은 품목명 칸이 빈칸으로 나와야 정상입니다.",
+        "6. 합격 기준: 100개 중 90개 이상 인식(NFR-REL-001), 인식 시간 p95 3초 이내(NFR-PERF-002).",
+        "7. 실내 조명, 휴대폰 2종(안드로이드 크롬 1, 아이폰 사파리 1)으로 각각 시험합니다.",
+    ]
+    for ln in lines:
+        c.drawString(20 * mm, y, ln); y -= 7 * mm
+    y -= 4 * mm
+    qr = QrCodeWidget(app_url)
+    b = qr.getBounds(); size = 55 * mm
+    d = Drawing(size, size, transform=[size / (b[2] - b[0]), 0, 0, size / (b[3] - b[1]), 0, 0])
+    d.add(qr)
+    renderPDF.draw(d, c, 20 * mm, y - size)
+    c.setFont(F, 10)
+    c.drawString(80 * mm, y - 12 * mm, "앱 시험 주소 (PR #44 미리보기):")
+    c.setFont("Helvetica", 7.5); c.drawString(80 * mm, y - 18 * mm, app_url)
+    c.setFont(F, 9)
+    c.drawString(80 * mm, y - 26 * mm, "PR이 main에 합쳐진 뒤에는 정식 주소를 쓰세요:")
+    c.setFont("Helvetica", 9); c.drawString(80 * mm, y - 32 * mm, APP_URL)
+    y -= size + 12 * mm
+    c.setFont(F, 11); c.drawString(20 * mm, y, "색 구분"); y -= 8 * mm
+    for key, label in (("NORMAL", "흑색 = 정상 80개 (모든 칸 자동 입력)"),
+                       ("MISSING_EXPIRY", "청색 = 소비기한 누락 10개 (소비기한 직접 입력)"),
+                       ("MISSING_NAME", "적색 = 식품명 누락 10개 (품목명 직접 입력)")):
+        c.setFillColor(COLOR_MAP[key]["hex"]); c.rect(20 * mm, y - 1 * mm, 8 * mm, 4 * mm, stroke=0, fill=1)
+        c.setFillColorRGB(0, 0, 0); c.setFont(F, 10); c.drawString(32 * mm, y, label); y -= 7 * mm
+    y -= 4 * mm
+    c.setFont(F, 9)
+    c.drawString(20 * mm, y, "시험자: ____________   기종/브라우저: ______________________   날짜: ____________")
+    y -= 7 * mm
+    c.drawString(20 * mm, y, "모든 바코드는 시험용 가상 번호(200으로 시작)이며 실제 상품이 아닙니다.")
+    c.showPage()
+
+    # 2쪽~: 바코드 (2열 x 5행 = 쪽당 10개)
+    cols, rows = 2, 5
+    mx, mtop, mbot = 10 * mm, 16 * mm, 10 * mm
+    cw = (pw - 2 * mx) / cols
+    ch = (ph - mtop - mbot) / rows
+    module = 0.5 * mm
+    bar_h = 22 * mm
+    pages = (len(products) + cols * rows - 1) // (cols * rows)
+    for pi, start in enumerate(range(0, len(products), cols * rows)):
+        c.setFont(F, 9); c.setFillColorRGB(0, 0, 0)
+        c.drawString(mx, ph - 10 * mm, "FridgeMate 휴대폰 시험용 바코드 · 실제 크기(100%) 컬러 인쇄 · "
+                     "흑색=정상 · 청색=소비기한 누락 · 적색=식품명 누락")
+        c.drawRightString(pw - mx, ph - 10 * mm, f"{pi + 1}/{pages}")
+        for k, p in enumerate(products[start:start + cols * rows]):
+            col, row = k % cols, k // cols
+            x = mx + col * cw
+            y0 = ph - mtop - (row + 1) * ch
+            c.setStrokeColorRGB(0.75, 0.75, 0.75); c.setLineWidth(0.4)
+            c.rect(x + 1.5 * mm, y0 + 1.5 * mm, cw - 3 * mm, ch - 3 * mm)
+            color = COLOR_MAP[p["testCase"]]["hex"]
+            idx = start + k + 1
+            c.setFont(F, 8); c.setFillColorRGB(0.35, 0.35, 0.35)
+            c.drawString(x + 4 * mm, y0 + ch - 6 * mm, f"No.{idx:03d}")
+            c.drawRightString(x + cw - 4 * mm, y0 + ch - 6 * mm, COLOR_MAP[p["testCase"]]["name"] + " · " + p["testCase"])
+            bits = ean13_modules(p["barcode"])
+            bw = 95 * module
+            bx = x + (cw - bw) / 2
+            by = y0 + ch - 8 * mm - bar_h
+            c.setFillColor(color)
+            for i, bit in enumerate(bits):
+                if bit == "1":
+                    ext = 1.5 * mm if i in GUARD else 0
+                    c.rect(bx + i * module, by - ext, module, bar_h + ext, stroke=0, fill=1)
+            code = p["barcode"]
+            c.setFont("Helvetica", 11)
+            ny = by - 4.6 * mm
+            c.drawRightString(bx - 1 * mm, ny, code[0])
+            c.drawCentredString(bx + 24 * module, ny, code[1:7])
+            c.drawCentredString(bx + 71 * module, ny, code[7:])
+            l1, l2, l3 = label_lines(p)
+            c.setFont(F, 10); c.drawCentredString(x + cw / 2, ny - 5.2 * mm, l1)
+            c.setFont(F, 8); c.drawCentredString(x + cw / 2, ny - 9.2 * mm, l2 + " · " + l3)
+            c.setFillColorRGB(0.25, 0.25, 0.25); c.setFont(F, 7.5)
+            c.drawCentredString(x + cw / 2, y0 + 3.6 * mm, "인식 □성공 □실패   시간 ____초   화면 값 □일치 □불일치")
+        c.showPage()
+    c.save()
+
+
 def main(out):
     products, answers = build_products()
     for sub in ("data", "test", "images", "print"):
@@ -377,6 +483,7 @@ def main(out):
     for p in products:
         render_png(p, os.path.join(out, "images", f"{p['barcode']}.png"), font_path)
     render_pdf(products, os.path.join(out, "print", "barcode-sheet.pdf"), font_path)
+    render_pdf_phone(products, os.path.join(out, "print", "barcode-phone-test.pdf"), font_path)
     print(f"완료: {len(products)}개 -> {out}")
 
 
