@@ -13,6 +13,8 @@
  *   unit:       '개',
  *   storage:    '냉장',           // '냉장' | '냉동' | '실온'
  *   expiryDate: '2026-10-25',    // 'YYYY-MM-DD'
+ *   opened:     true,            // 선택: 일부 사용 후 개봉 상태로 다시 넣었으면 true
+ *   openedAt:   'YYYY-MM-DD',    // 선택: 처음 개봉(일부 사용)한 날
  *   createdAt:  ISO 시각, updatedAt: ISO 시각   // 자동 기록
  * }
  * ========================================================================= */
@@ -168,12 +170,21 @@ window.FM = window.FM || {};
 
     /* --- 처리 이력 (DAT-005) --- */
 
-    /** 이력 추가: { itemId, name, type:'소비'|'폐기', quantity } */
+    /** 이력 추가: { itemId, name, type:'소비'|'폐기', quantity, ... }
+     *  type 대신 action:'consume'|'discard'를 넘겨도 됨 (process.js 호환)
+     *  선택 항목 (일부 사용·다시 넣기 기록, DAT-005 확장):
+     *    unit, storage, expiryDate          처리 당시 단위·보관 위치·소비기한
+     *    before, after                      처리 전 수량, 처리 후 남은 수량
+     *    putBack: { storage, expiryDate, opened }   다시 넣을 때 바뀐 값 (바뀐 것만) */
     addHistory: function (h) {
+      const isDiscard = h.type === '폐기' || h.action === 'discard';
       const rec = {
         historyId: FM.util.uuid(), itemId: h.itemId, name: h.name,
-        type: h.type === '폐기' ? '폐기' : '소비', quantity: Number(h.quantity) || 1, processedAt: now()
+        type: isDiscard ? '폐기' : '소비', quantity: Number(h.quantity) || 1, processedAt: now()
       };
+      ['unit', 'storage', 'expiryDate'].forEach(function (k) { if (h[k] != null) rec[k] = h[k]; });
+      ['before', 'after'].forEach(function (k) { if (h[k] != null && !isNaN(Number(h[k]))) rec[k] = Number(h[k]); });
+      if (h.putBack) rec.putBack = copy(h.putBack);
       db.history.push(rec);
       // 1년 지난 이력은 정리
       const limit = Date.now() - 365 * 86400000;
@@ -182,6 +193,23 @@ window.FM = window.FM || {};
       FM.emit('history:changed');
       return copy(rec);
     },
+
+    /** 이력에 다시 넣기 정보 붙이기: putBack = { storage, expiryDate, opened } (바뀐 것만) */
+    setHistoryPutBack: function (historyId, putBack) {
+      const r = db.history.find(function (x) { return x.historyId === historyId; });
+      if (!r) return { ok: false, error: '기록을 찾을 수 없어요.' };
+      r.putBack = Object.assign({}, r.putBack, copy(putBack), { at: now() });
+      persist();
+      FM.emit('history:changed');
+      return { ok: true, record: copy(r) };
+    },
+
+    /** 식재료 1개의 이력 (최근 것이 앞) */
+    getItemHistory: function (itemId) {
+      return copy(db.history.filter(function (r) { return r.itemId === itemId; }))
+        .sort(function (a, b) { return a.processedAt < b.processedAt ? 1 : -1; });
+    },
+
     getHistory: function () { return copy(db.history); },
 
     /* --- 설정 (DAT-008) --- */

@@ -2,12 +2,14 @@
  * 식재료 처리(소비·폐기·수정·삭제) — 담당: 이지선  (EPIC-04, USE-05·USE-06, SCN-04)
  * 요구사항: FUN-025 수정 / FUN-026 삭제 전 확인 / FUN-027 소비·폐기 처리 후 목록 제외
  *          FUN-028 이력 저장 / FUN-029 일부 수량 처리 / FUN-030 여러 개 한 번에 처리
+ *          + 일부 사용 후 다시 넣기: 남은 양·보관 위치·개봉·소비기한 변경을 이력에 함께 기록
  *
  * 이벤트:
  *   FM.on('item:select', itemId)      → 재료 1개 처리 창 (list.js가 이미 보냄)
  *   FM.on('items:batch', [itemId...]) → 여러 개 한 번에 처리 창 (list.js에서 보내줘야 함)
  *
  * 쓰는 함수: FM.store.getItem / updateItem(id, 바꿀값) / removeItem / addHistory
+ *           FM.store.setHistoryPutBack / getItemHistory
  *           FM.util.openSheet / closeSheet / status / escape / toast
  * ========================================================================= */
 (function (FM) {
@@ -20,6 +22,12 @@
   /* ---------- 작은 도우미 ---------- */
   function esc(v) { return U.escape(String(v == null ? '' : v)); }
   function round(n) { return Math.round(n * 100) / 100; }   // 0.1+0.2 같은 소수 오차 방지
+  function pad(n) { return String(n).padStart(2, '0'); }
+  /** ISO 시각 → '12.02 14:30' (단말 로컬 시각) */
+  function when(iso) {
+    const d = new Date(iso);
+    return pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
 
   /* ---------- 핵심: 소비·폐기 처리 (FUN-027·028·029) ----------
    * amount를 안 주면 전량 처리. 다 쓰면 목록에서 빼고, 남으면 수량만 줄임. */
@@ -28,21 +36,61 @@
     const used = amount == null ? qty : Math.min(round(amount), qty);
     const left = round(qty - used);
 
-    FM.store.addHistory({
+    const rec = FM.store.addHistory({
       itemId: it.itemId,
       name: it.name,
-      storage: it.storage,
-      action: action,                 // 'consume' | 'discard'
+      type: ACTION_LABEL[action],     // '소비' | '폐기' (FUN-028: 폐기가 소비로 저장되던 결함 수정)
       quantity: used,
       unit: it.unit,
+      storage: it.storage,
       expiryDate: it.expiryDate,
-      processedAt: new Date().toISOString()
+      before: qty,                    // 처리 전 수량
+      after: Math.max(left, 0)        // 처리 후 남은 수량
     });
 
     if (left <= 0) FM.store.removeItem(it.itemId);
     else FM.store.updateItem(it.itemId, { quantity: left });
 
-    return { used: used, left: left };
+    return { used: used, left: left, historyId: rec.historyId };
+  }
+
+  /* ---------- 다시 넣기: 일부 사용 후 남은 재료의 변경 저장 ----------
+   * change: { storage, expiryDate, opened } 중 사용자가 고른 값.
+   * 실제로 바뀐 항목만 재료에 반영하고, 방금 만든 이력에도 붙여 둔다. */
+  function putBack(itemId, historyId, change) {
+    const it = FM.store.getItem(itemId);
+    if (!it) return { ok: false, error: '재료를 찾을 수 없어요.' };
+    const patch = {}, diff = {};
+    if (change.storage && change.storage !== it.storage) {
+      patch.storage = change.storage; diff.storage = { from: it.storage, to: change.storage };
+    }
+    if (change.expiryDate && change.expiryDate !== it.expiryDate) {
+      patch.expiryDate = change.expiryDate; diff.expiryDate = { from: it.expiryDate, to: change.expiryDate };
+    }
+    if (!!change.opened !== !!it.opened) {
+      patch.opened = !!change.opened;
+      if (change.opened && !it.openedAt) patch.openedAt = U.today();
+      diff.opened = !!change.opened;
+    }
+    if (!Object.keys(patch).length) return { ok: true, changed: false };
+    const r = FM.store.updateItem(itemId, patch);
+    if (!r.ok) return r;
+    if (historyId) FM.store.setHistoryPutBack(historyId, diff);
+    return { ok: true, changed: true, diff: diff };
+  }
+
+  /** 이력 1건을 한 줄 글로: '소비 5개 (10 → 5개) · 냉동→냉장 · 개봉 · 기한 12.10→12.05' */
+  function describe(r) {
+    const u = r.unit || '';
+    let s = esc(r.type) + ' ' + esc(r.quantity) + esc(u);
+    if (r.before != null && r.after != null) s += ' (' + esc(r.before) + ' → ' + esc(r.after) + esc(u) + ')';
+    const pb = r.putBack || {};
+    const extra = [];
+    if (pb.storage) extra.push(esc(pb.storage.from) + '→' + esc(pb.storage.to));
+    if (pb.opened === true) extra.push('개봉');
+    if (pb.opened === false) extra.push('미개봉으로 변경');
+    if (pb.expiryDate) extra.push('기한 ' + U.shortDate(pb.expiryDate.from) + '→' + U.shortDate(pb.expiryDate.to));
+    return s + (extra.length ? '<br><span class="muted">다시 넣기: ' + extra.join(' · ') + '</span>' : '');
   }
 
   /* ---------- 재료 1개 처리 창 ---------- */
@@ -52,6 +100,8 @@
     const sheet = U.openSheet('<div data-proc></div>');
     const box = sheet.querySelector('[data-proc]') || sheet;
     let pending = null;               // 지금 고른 동작: 'consume' | 'discard'
+    let lastHistoryId = null;         // 방금 처리한 이력 (다시 넣기 정보를 붙일 곳)
+    let lastUsed = '';                // 방금 처리 안내 글 ('계란 5개 소비')
 
     function cur() { return FM.store.getItem(itemId); }
 
@@ -59,7 +109,8 @@
       const st = U.status(it.expiryDate);
       return '<h3>' + esc(it.name) + ' <span class="badge ' + st.cls + '">' + st.label + '</span></h3>' +
         '<p class="muted" style="margin:0 0 12px">' + esc(it.storage) + ' · ' +
-        esc(it.quantity) + esc(it.unit) + ' · ' + esc(it.expiryDate) + '까지</p>';
+        esc(it.quantity) + esc(it.unit) + ' · ' + esc(it.expiryDate) + '까지' +
+        (it.opened ? ' · 개봉' + (it.openedAt ? '(' + U.shortDate(it.openedAt) + ')' : '') : '') + '</p>';
     }
 
     const views = {
@@ -70,6 +121,7 @@
             '<button class="btn block" data-act="pick" data-action="discard">폐기</button>' +
           '</div>' +
           '<button class="btn block" data-act="go" data-view="edit">수정</button>' +
+          '<button class="btn block" data-act="go" data-view="log">사용 기록</button>' +
           '<button class="btn danger block" data-act="go" data-view="confirmDelete">삭제</button>' +
           '<button class="btn block" data-act="close">닫기</button>';
       },
@@ -90,6 +142,44 @@
           '<p class="muted" data-err style="color:#d33;min-height:1em"></p>' +
           '<button class="btn block' + (pending === 'discard' ? ' danger' : '') + '" data-act="doProcess">' +
             label + ' 처리</button>' +
+          '<button class="btn block" data-act="go" data-view="main">뒤로</button>';
+      },
+
+      // 일부 사용 후 다시 넣기: 남은 양을 어디에, 어떤 상태로 넣는지
+      putBack: function (it) {
+        const opts = STORAGES.map(function (s) {
+          return '<option' + (s === it.storage ? ' selected' : '') + '>' + s + '</option>';
+        }).join('');
+        return '<h3>남은 ' + esc(it.name) + ' 다시 넣기</h3>' +
+          '<p class="muted" style="margin:0 0 12px">' + esc(lastUsed) + ' · 남은 양 <b>' +
+            esc(it.quantity) + esc(it.unit) + '</b></p>' +
+          '<form data-putback onsubmit="return false">' +
+            '<label>보관 위치<select name="storage">' + opts + '</select></label>' +
+            '<label style="display:flex;gap:8px;align-items:center">' +
+              '<input type="checkbox" name="opened"' + (it.opened || pending === 'consume' ? ' checked' : '') +
+              ' style="width:auto"> 개봉한 상태예요</label>' +
+            '<label>소비기한<input name="expiryDate" type="date" value="' + esc(it.expiryDate) + '"></label>' +
+            '<div style="display:flex;gap:8px">' +
+              '<button type="button" class="btn block" data-act="openDays" data-days="1">개봉 후 1일</button>' +
+              '<button type="button" class="btn block" data-act="openDays" data-days="3">3일</button>' +
+              '<button type="button" class="btn block" data-act="openDays" data-days="7">7일</button>' +
+            '</div>' +
+          '</form>' +
+          '<p class="muted" data-err style="color:#d33;min-height:1em"></p>' +
+          '<button class="btn block" data-act="doPutBack">다시 넣기</button>' +
+          '<button class="btn block" data-act="close">바꿀 것 없이 닫기</button>';
+      },
+
+      // 재료별 사용 기록 (최근 것이 위)
+      log: function (it) {
+        const rows = FM.store.getItemHistory(it.itemId).map(function (r) {
+          return '<li style="padding:8px 0;border-top:1px solid var(--line)">' +
+            '<small class="muted">' + when(r.processedAt) + '</small><br>' + describe(r) + '</li>';
+        }).join('');
+        return header(it) +
+          '<h4 style="margin:0 0 4px">사용 기록</h4>' +
+          (rows ? '<ul style="list-style:none;margin:0 0 12px;padding:0">' + rows + '</ul>'
+                : '<p class="muted">아직 사용·폐기한 기록이 없어요.</p>') +
           '<button class="btn block" data-act="go" data-view="main">뒤로</button>';
       },
 
@@ -166,9 +256,37 @@
           if (!(amount > 0)) return showErr('0보다 큰 수량을 입력해 주세요.');
           if (amount > Number(it.quantity)) return showErr('남은 수량보다 많아요.');
           const r = processItem(it, pending, amount);
+          if (r.left > 0) {
+            // 일부만 썼으면 남은 양을 어떻게 다시 넣는지 이어서 묻기
+            lastHistoryId = r.historyId;
+            lastUsed = it.name + ' ' + r.used + it.unit + ' ' + ACTION_LABEL[pending] + '함';
+            render('putBack');
+            break;
+          }
           U.closeSheet();
-          U.toast(it.name + ' ' + r.used + it.unit + ' ' + ACTION_LABEL[pending] + '했어요.' +
-            (r.left > 0 ? ' (남은 양 ' + r.left + it.unit + ')' : ''));
+          U.toast(it.name + ' ' + r.used + it.unit + ' ' + ACTION_LABEL[pending] + '했어요.');
+          break;
+        }
+
+        case 'openDays': {
+          const f = box.querySelector('[data-putback]');
+          f.expiryDate.value = U.addDays(Number(btn.dataset.days));
+          f.opened.checked = true;
+          break;
+        }
+
+        case 'doPutBack': {
+          const f = box.querySelector('[data-putback]');
+          if (!U.isDate(f.expiryDate.value)) return showErr('소비기한을 골라 주세요.');
+          const r = putBack(it.itemId, lastHistoryId, {
+            storage: f.storage.value,
+            expiryDate: f.expiryDate.value,
+            opened: f.opened.checked
+          });
+          if (!r.ok) return showErr(r.error);
+          U.closeSheet();
+          U.toast(it.name + ' ' + it.quantity + it.unit + ' 다시 넣었어요.' +
+            (r.changed ? ' 변경 내용을 기록했어요.' : ''));
           break;
         }
 
@@ -287,7 +405,7 @@
   }
 
   // 다른 파일에서 직접 부를 수도 있게 열어 둠
-  FM.process = { open: open, openBatch: openBatch, processItem: processItem };
+  FM.process = { open: open, openBatch: openBatch, processItem: processItem, putBack: putBack };
 
   FM.register('process', {
     init: function () {
