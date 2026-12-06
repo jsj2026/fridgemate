@@ -1,7 +1,7 @@
 {
   "name": "FridgeMate",
   "short_name": "FridgeMate",
-  "description": "냉장고 재료와 유통기한을 관리하는 앱",
+  "description": "냉장고 재료와 소비기한을 관리하는 앱",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

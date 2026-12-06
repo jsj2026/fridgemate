@@ -1,6 +1,6 @@
 /* =========================================================================
  * FridgeMate 앱 시작 (공통 기반 — 이정남)
- * 탭 전환, 기능 파일 시작(init), 날짜 변경·오프라인 감지를 담당합니다.
+ * 탭 전환, 기능 파일 시작(init), 날짜 변경·오프라인 감지, 오프라인 실행(sw.js 등록)을 담당합니다.
  *
  * 기능 파일을 만드는 방법 (예: js/process.js)
  *   FM.register('process', {
@@ -77,6 +77,11 @@ window.FM = window.FM || {};
     renderAll();
     FM.showTab('list');
     FM.emit('app:ready');
+    // 7) 오프라인 실행·홈 화면 설치 (sw.js, SYS-007·FUN-044·SYS-013)
+    //    https(GitHub Pages)나 localhost에서만 동작. 파일을 직접 열면(file://) 건너뜀
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('[FM] 오프라인 준비 실패', e); });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

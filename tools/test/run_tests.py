@@ -152,6 +152,40 @@ with sync_playwright() as p:
     rec('UT-C-14', G, '추천 결과 없음 안내 (기한 지난 재료 제외)', 'FUN-040', '"추천할 레시피가 없어요" 안내',
         '안내 표시' if '추천할 레시피가 없어요' in t else t[:60], '추천할 레시피가 없어요' in t)
 
+    # 12/6 추가: 레시피 재료 다른 이름 맞추기, 보기 필터, 데이터 기준
+    fresh([{'name': '한우 등심 구이용', 'storage': '냉장', 'd': 1}, {'name': '소 양지 국거리', 'storage': '냉장', 'd': 5},
+           {'name': '무염 버터', 'storage': '냉장', 'd': 30}])
+    page.click('#tabbar button[data-tab="recipe"]')
+    titles = page.evaluate('''() => [...document.querySelectorAll('#recipe-area .rc-card h3')].map(e => e.innerText.trim())''')
+    ok = bool(titles) and '등심구이' in titles[0] and any('뭇국' in t for t in titles)
+    rec('UT-C-16', 'UT-C', '바코드 상품 이름과 레시피 재료 맞추기 (다른 이름)', 'FUN-037, FUN-038, DAT-013',
+        '"한우 등심 구이용"(임박)→소고기 등심구이 맨 위, "소 양지 국거리"→소고기뭇국 추천', ' > '.join(titles[:3]), ok)
+    rows = page.evaluate('''() => { const x = FM._modules.recipe; return null; }''')
+    muk = page.locator('#recipe-area .rc-card', has_text='소고기뭇국').inner_text()
+    missing_part = muk.split('부족한 재료')[1] if '부족한 재료' in muk else ''
+    rec('UT-C-17', 'UT-C', '한 글자 재료는 낱말로만 비교 ("무" ≠ "무염 버터")', 'FUN-039',
+        '소고기뭇국의 "무"는 부족한 재료로 표시', '부족한 재료: ' + missing_part.replace(chr(10), ' ').strip()[:40], '무' in missing_part)
+    fresh([{'name': '오이', 'storage': '냉장', 'd': 3}, {'name': '양파', 'storage': '실온', 'd': 20}, {'name': '계란', 'storage': '냉장', 'd': 9}])
+    page.click('#tabbar button[data-tab="recipe"]')
+    page.click('#recipe-area button[data-view="ready"]')
+    ready = page.evaluate('''() => [...document.querySelectorAll('#recipe-area .rc-card h3')].map(e => e.innerText.trim())''')
+    miss = page.locator('#recipe-area .rc-card', has_text='부족한 재료').count()
+    shot(page, 'ut-c-18-ready-filter')
+    rec('UT-C-18', 'UT-C', '"바로 가능"(부족 재료 없음) 보기 필터', 'FUN-038, FUN-039',
+        '부족한 재료가 없는 요리만 표시 (오이·양파 → 오이무침)', ', '.join(ready) + f' / 부족 재료 있는 카드 {miss}개',
+        any('오이무침' in t for t in ready) and miss == 0)
+    data = page.evaluate('''() => {
+        const foods = window.FM_FOODS, recs = window.FM_RECIPES;
+        const fn = new Set(foods.map(f => f.name));
+        const bad = [];
+        recs.forEach(r => r.ingredients.forEach(i => { if (!fn.has(i.name)) bad.push(r.name + ':' + i.name); }));
+        return {foods: foods.length, foodsUnique: fn.size, recipes: recs.length, recipesUnique: new Set(recs.map(r => r.name)).size, bad: bad};
+    }''')
+    rec('UT-C-19', 'UT-C', '내장 데이터 기준 (품목 사전·레시피)', 'DAT-009',
+        '품목 200개 이상·이름 중복 없음, 레시피 재료 이름이 모두 품목 사전에 있음',
+        f"품목 {data['foods']}개(중복 {data['foods'] - data['foodsUnique']}), 레시피 {data['recipes']}개, 사전에 없는 재료 {len(data['bad'])}개 {data['bad'][:5]}",
+        data['foods'] >= 200 and data['foods'] == data['foodsUnique'] and data['recipes'] == data['recipesUnique'] and not data['bad'])
+
     # 성능: 300건
     page.goto(URL); page.wait_for_load_state('networkidle')
     page.evaluate('''() => { FM.store.resetAll(); const names=['우유','계란','두부','대파','양파','당근','감자','만두'];
@@ -279,6 +313,9 @@ with sync_playwright() as p:
     page.locator('[data-act="doBatch"]').click(); page.wait_for_timeout(300)
     left = page.evaluate('''() => FM.store.getItems().map(i => i.name)''')
     rec('IT-ABC-005', G, '목록 여러 개 선택(C) → 일괄 폐기(B)', 'FUN-030, Issue #30', '두부·요거트 폐기, 한우만 남음', ', '.join(left), left == ['한우 등심 구이용'])
+    hist = page.evaluate('''() => FM.store.getHistory().map(h => h.name + ':' + h.type)''')
+    rec('IT-ABC-008', G, '처리 이력 종류 기록 (소비/폐기 구분)', 'FUN-028, DAT-005, ICD 이력 형식', '우유=소비, 두부·요거트=폐기',
+        ', '.join(hist), '두부:폐기' in hist and '요거트:폐기' in hist and '우유:소비' in hist, '12/6 추가: 처음 시험은 이력 개수만 확인해 결함을 놓침')
     # 임박 기준 설정 변경
     page.click('#tabbar button[data-tab="settings"]')
     page.select_option('#soon-days', '1'); page.wait_for_timeout(200)
@@ -302,6 +339,37 @@ with sync_playwright() as p:
         rec('IT-ABC-007', G, '백업 파일 내보내기(B) ← 공통 저장소(C)', 'FUN-041, DAT-010', 'JSON 파일에 현재 재료 포함',
             f'다운로드 확인 불가: {e}; 버튼={btns}', False)
     shot(page, 'it-abc-07-settings')
+
+    # ================= 배포: 오프라인 실행 (Service Worker) =================
+    G = 'IT-DEP'
+    ctx2 = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='ko-KR', timezone_id='Asia/Seoul')
+    ctx2.route('**/fonts.googleapis.com/**', lambda r: r.abort()); ctx2.route('**/fonts.gstatic.com/**', lambda r: r.abort())
+    pg = ctx2.new_page()
+    pg.goto(URL); pg.wait_for_load_state('networkidle')
+    try:
+        pg.wait_for_function('() => navigator.serviceWorker && navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready', timeout=10000)
+        pg.evaluate('() => navigator.serviceWorker.ready')
+        pg.reload(); pg.wait_for_load_state('networkidle')
+        ctrl = pg.evaluate('() => !!navigator.serviceWorker.controller')
+        cached = pg.evaluate("() => caches.keys().then(k => Promise.all(k.map(n => caches.open(n).then(c => c.keys())))).then(a => a.flat().length)")
+        rec('IT-DEP-001', G, '앱 파일 미리 저장 (Service Worker 설치)', 'SYS-007, FUN-044, SYS-013', 'Service Worker가 화면을 관리, 앱 파일 저장',
+            f'관리 중={ctrl}, 저장된 파일 {cached}개', ctrl and cached >= 20)
+        pg.evaluate("() => { FM.store.resetAll(); FM.store.addItem({name:'우유', expiryDate: FM.util.addDays(2)}); FM.store.addItem({name:'계란', expiryDate: FM.util.addDays(9)}); }")
+        ctx2.set_offline(True)
+        pg.reload(); pg.wait_for_selector('#list-body', timeout=10000)
+        badge = pg.is_visible('#offline-badge')
+        n_items = pg.locator('#list-body .item').count()
+        pg.click('#tabbar button[data-tab="register"]')
+        pg.fill('#reg-name', '두부'); pg.fill('#reg-date', pg.evaluate('FM.util.addDays(3)'))
+        pg.click('#reg-form button[type=submit]'); pg.wait_for_timeout(300)
+        after = pg.locator('#list-body .item').count()
+        shot(pg, 'it-dep-02-offline')
+        rec('IT-DEP-002', G, '인터넷 없이 앱 열기 → 목록 보기 → 직접 입력 등록', 'SYS-007, FUN-044',
+            '오프라인 표시, 목록 표시, 등록 후 1건 늘어남', f'오프라인 표시={badge}, 목록 {n_items}건 → 등록 후 {after}건', badge and n_items > 0 and after == n_items + 1)
+        ctx2.set_offline(False)
+    except Exception as e:
+        rec('IT-DEP-001', G, '앱 파일 미리 저장 (Service Worker 설치)', 'SYS-007, FUN-044', '설치 성공', f'오류: {e}', False)
+    ctx2.close()
 
     # ================= LITE-07 인수시험 (운용 시나리오 OS-01~03) =================
     G = 'AT'

@@ -3,17 +3,17 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 ID | LITE-06 |
-| 버전 | v1.0 |
+| 버전 | v1.1 |
 | 작성 | 이정남 (통합 담당) |
 | 기준 문서 | [체계 구성도](../architecture/system-configuration.md), [인터페이스 정의서](../architecture/interface-definition.md), 모듈 설계서 (docs/design/) |
-| 결론 | **통합 완료 (조건부).** Step-1·2·3 시험 25건 중 Step-1 결함 3건은 수정·재시험 Pass, Step-2 9/9, Step-3 7/7 Pass. 통합 중 발견한 변경·추적성 문제 4건은 6장 목록으로 관리 |
+| 결론 | **통합 완료.** Step-1 결함 3건 수정·재시험 Pass, Step-2 9/9, Step-3 8/8 Pass, 배포(오프라인) 확인 Pass. 통합 중 찾은 결함 1건(DEF-01)은 PR #46으로 해결, 변경·추적성 문제 CHG-01\~04는 문서 개정·변경요청으로 모두 처리 |
 
 ## 1. 모듈 구성
 
 | 모듈 | 기능 | 담당 | 주요 파일 | 관련 PR |
 | --- | --- | --- | --- | --- |
 | MOD-A | 등록(바코드·직접 입력), 소비기한 OCR | 이석환 | js/register.js, js/barcode.js, js/ocr.js, data/demo-products.json | #24(설계), #44(바코드) |
-| MOD-B | 소비·폐기 처리, 알림, 설정, 백업·복원 | 이지선 | js/process.js, js/alert.js, js/settings.js, js/backup.js | #26, #27, #28, #29 |
+| MOD-B | 소비·폐기 처리, 알림, 설정, 백업·복원 | 이지선 | js/process.js, js/alert.js, js/settings.js, js/backup.js | #26, #27, #28, #29, #46(이석환, 일부 사용 후 다시 넣기) |
 | MOD-C | 공통 기반(저장소·화면 틀·상태 계산), 목록, 레시피 | 이정남 | js/common/*, js/list.js, js/recipe.js, css/style.css | #20, #21, #22, #39 |
 
 ## 2. 통합 진입 조건 (Integration Entry)
@@ -32,7 +32,7 @@
 | --- | --- | --- | --- |
 | Step-1 | MOD-B + MOD-C | 처리·알림·설정·백업 ↔ 공통 저장소·목록 | 완료 (11/28, 결함 3건 수정 후 재시험 Pass) |
 | Step-2 | MOD-A + MOD-C | 바코드 조회 → 등록 폼 → 저장소 → 목록 | 완료 (12/6, 9/9 Pass) |
-| Step-3 | MOD-A + MOD-B + MOD-C | 등록 → 상태 판정 → 임박 요약 → 처리 → 백업 (E2E) | 완료 (12/6, 7/7 Pass) |
+| Step-3 | MOD-A + MOD-B + MOD-C | 등록 → 상태 판정 → 임박 요약 → 처리 → 백업 (E2E) | 완료 (12/6, 8/8 Pass) |
 
 ## 4. 시험 환경 (Environment)
 
@@ -43,7 +43,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 시험 대상 | main `39fbc10` (PR #44 바코드 머지 후, 2026-12-02) |
+| 시험 대상 | main `a497a21`(PR #44 바코드, #46 일부 사용 후 다시 넣기 머지 후) + MOD-C 업데이트(12/6: 레시피 42개, 품목 사전 204개, 오프라인 실행 sw.js) |
 | 시험일 | 2026-12-06 |
 | 시험 도구 | Playwright + Chromium (헤드리스), 화면 크기 390×844 (스마트폰 크기) |
 | 실행 방법 | `python tools/test/run_tests.py <앱 폴더> <결과 폴더>` — 로컬 서버를 띄우고 앱을 실제로 조작해 결과·화면을 저장 |
@@ -91,8 +91,18 @@ IT-BC-004\~006은 이지선님이 PR #27에 정리한 "다른 담당자들과 �
 | IT-ABC-003 | 목록 선택(C) → 일부 소비(B) → 수량 갱신·이력 저장(C) | FUN-025, FUN-028, FUN-029, US-05 | 우유 2→1개, 이력 1건 | {"q": 1, "h": 1} | **Pass** |
 | IT-ABC-004 | 전부 소비 → 목록에서 사라짐 | FUN-025, FUN-028 | 우유 없음, 한우만 남음 | 한우 등심 구이용 | **Pass** |
 | IT-ABC-005 | 목록 여러 개 선택(C) → 일괄 폐기(B) | FUN-030, Issue #30 | 두부·요거트 폐기, 한우만 남음 | 한우 등심 구이용 | **Pass** |
+| IT-ABC-008 | 처리 이력 종류 기록 (소비/폐기 구분) | FUN-028, DAT-005, ICD 이력 형식 | 우유=소비, 두부·요거트=폐기 | 우유:소비, 우유:소비, 두부:폐기, 요거트:폐기 | **Pass** |
 | IT-ABC-006 | 설정(B) 임박 기준 변경 → 상태 판정(C) 즉시 반영 | FUN-033, settings:changed | 기준 1일 → 한우(D-1) 계속 임박 | 🥩 한우 등심 구이용 냉장 · 1팩 · 12.07까지 임박 D-1 | **Pass** |
 | IT-ABC-007 | 백업 파일 내보내기(B) ← 공통 저장소(C) | FUN-041, DAT-010 | JSON 파일에 현재 재료 포함 | 파일명 fridgemate-backup-20261206.json, items 1건 | **Pass** |
+
+### 배포 확인: 오프라인 실행 (12/6 추가)
+
+GitHub Pages는 파일만 올려 두는 정적 배포라, 앱 파일을 기기에 저장해 두는 Service Worker(`sw.js`)를 추가해 인터넷 없이도 열리게 했다.
+
+| TC ID | 시험 내용 | 요구사항 | 기대 결과 | 실제 결과 | 판정 |
+| --- | --- | --- | --- | --- | --- |
+| IT-DEP-001 | 앱 파일 미리 저장 (Service Worker 설치) | SYS-007, FUN-044, SYS-013 | Service Worker가 화면을 관리, 앱 파일 저장 | 관리 중=True, 저장된 파일 23개 | **Pass** |
+| IT-DEP-002 | 인터넷 없이 앱 열기 → 목록 보기 → 직접 입력 등록 | SYS-007, FUN-044 | 오프라인 표시, 목록 표시, 등록 후 1건 늘어남 | 오프라인 표시=True, 목록 2건 → 등록 후 3건 | **Pass** |
 
 시험 중 자바스크립트 오류: 0건
 
@@ -105,6 +115,7 @@ IT-BC-004\~006은 이지선님이 PR #27에 정리한 "다른 담당자들과 �
 | IT-AC-005 소비기한 누락 강조 | ![](../test/evidence/it-ac-05-missing-expiry.png) |
 | IT-ABC-001 등록 → 임박 요약 | ![](../test/evidence/it-abc-01-alert.png) |
 | IT-ABC-003 일부 소비 | ![](../test/evidence/it-abc-03-consume.png) |
+| IT-DEP-002 인터넷 없이 실행 | ![](../test/evidence/it-dep-02-offline.png) |
 
 ## 6. 결함·변경 목록 (Defect / Change)
 
@@ -118,16 +129,19 @@ IT-BC-004\~006은 이지선님이 PR #27에 정리한 "다른 담당자들과 �
 | [#33](https://github.com/jsj2026/fridgemate/issues/33) | 인터페이스 정의서 필드명이 코드와 다름 | Data Contract | Minor | 이정남 | 수정 (PR #37) |
 | [#35](https://github.com/jsj2026/fridgemate/issues/35) | MOD-A 바코드·OCR 앱 미연결 | 미통합 | Critical | 이석환 | 바코드 해결 (PR #44), OCR은 R2 이월 → 종료 가능 |
 
-### Step-2·3에서 발견 (12/6, Issue 등록 예정)
+### Step-2·3에서 발견 (12/6)
 
 시험은 모두 Pass였지만, PR #44의 코드와 기준 문서(요구사항 명세서·인터페이스 정의서)를 대조하는 과정에서 아래 불일치를 찾았다. 기능 오류가 아니라 **형상·추적성 문제**이므로 Change Issue로 관리한다.
 
 | ID | 내용 | 유형 | 심각도 | 조치 |
 | --- | --- | --- | --- | --- |
-| CHG-01 | 바코드 결과가 ICD v1.0의 `{barcode, name, category}`보다 많은 칸(소비기한·수량·단위·보관·missing·reason 등)을 넘김 (barcode.js 주석에도 "ICD 변경 Issue 필요") | Interface Change | Major | 인터페이스 정의서 v1.1로 개정 |
-| CHG-02 | 코드·커밋이 명세서에 없는 요구사항 ID(FUN-055, DAT-013, SYS-018)를 참조 | Traceability Gap | Major | 명세서에 추가하거나 기존 ID로 바꾸는 변경요청 |
-| CHG-03 | 공개 상품 DB(INT-003·004) 대신 내장 가상 DB 100개 사용, 바코드 형식은 EAN-13만 지원 (FUN-007은 EAN-8·UPC-A 포함) | Requirement Change | Major | 변경요청 CR-03: R1은 가상 DB·EAN-13, 공개 DB·다른 형식은 R2 |
-| CHG-04 | `feature/partial-use-putback` 브랜치(일부 사용 후 다시 넣기, process.js·storage.js 수정)가 PR 없이 남아 있음 | Configuration | Minor | PR로 올려 MOD-B 담당 검토 후 머지 여부 결정 |
+| CHG-01 | 바코드 결과가 ICD v1.0의 `{barcode, name, category}`보다 많은 칸(소비기한·수량·단위·보관·missing·reason 등)을 넘김 (barcode.js 주석에도 "ICD 변경 Issue 필요") | Interface Change | Major | **해결**: 인터페이스 정의서 v1.1로 개정 (바코드 결과·이력 형식) |
+| CHG-02 | 코드·커밋이 명세서에 없는 요구사항 ID(FUN-055, DAT-013, SYS-018)를 참조 | Traceability Gap | Major | **해결**: CR-03으로 FUN-055·DAT-013을 명세서 v1.2에 추가. SYS-018은 SYS-012에 포함 (생성 스크립트 주석 정정은 MOD-A 담당에게 요청) |
+| CHG-03 | 공개 상품 DB(INT-003·004) 대신 내장 가상 DB 100개 사용, 바코드 형식은 EAN-13만 지원 (FUN-007은 EAN-8·UPC-A 포함) | Requirement Change | Major | **해결**: 변경요청 CR-03 승인 (PO, 12/6). R1은 가상 DB·EAN-13, 공개 DB·다른 형식은 R2 |
+| CHG-04 | `feature/partial-use-putback` 브랜치(일부 사용 후 다시 넣기, process.js·storage.js 수정)가 머지되지 않고 남아 있음 | Configuration | Minor | **해결**: PR #46으로 통합 담당 검토(기존 시험 35건 Pass, 충돌 없음) 후 머지 |
+| DEF-01 | **폐기 처리 이력이 '소비'로 저장됨.** process.js는 `action:'discard'`로 넘기는데 storage.js `addHistory`는 `type:'폐기'`만 인식 (MOD-B ↔ MOD-C 데이터 약속 불일치) | Data Contract (Defect) | Major | **해결**: PR #46에서 storage.js가 `action`도 받도록 수정. 재시험 IT-ABC-008 Pass |
+
+**DEF-01을 처음 시험에서 놓친 이유:** 처음 IT-ABC-005는 폐기 후 남은 재료와 이력 "개수"만 확인하고 이력의 "종류"는 확인하지 않았다. PR #46을 검토하며 코드를 읽다가 불일치를 발견했고, 결함을 직접 재현(두부 폐기 → 이력 `두부:소비`)한 뒤 시험 IT-ABC-008을 추가했다. 시험이 Pass여도 무엇을 확인하지 않았는지 따져 봐야 한다는 교훈을 남긴다.
 
 ## 7. 재시험 (Retest)
 
@@ -137,16 +151,18 @@ IT-BC-004\~006은 이지선님이 PR #27에 정리한 "다른 담당자들과 �
 | #31 | 알림 줄 색 구분, 선택된 숫자 칸 표시 | **Pass** (11/29) |
 | #32 | 화면 전체 "유통기한" 검색 0건 | **Pass** (11/29) |
 | #35 | Step-2, Step-3 전체 | **Pass** (12/6, 바코드 범위) |
+| DEF-01 | PR #46 머지 후 폐기 처리 → 이력 종류 확인 (IT-ABC-008) | 수정 전 `두부:소비`(Fail 재현) → 수정 후 `두부:폐기` **Pass** (12/6) |
+| PR #46 회귀 | 기존 시험 전체를 #46 브랜치에 다시 실행 | 35/35 **Pass** (12/6) |
 
 ## 8. 종료 조건 (Exit)
 
 | 조건 | 결과 |
 | --- | --- |
 | Critical Defect 0 | **충족** (#35 바코드 해결, OCR은 PO 결정으로 R2 이월) |
-| 필수 통합 시험(IT-AC, IT-ABC) Pass | **충족** (16/16) |
-| Major Defect 조치 | **조건부** — #30 수정 완료, CHG-01\~03은 문서 개정·변경요청으로 처리 중 |
+| 필수 통합 시험(IT-AC, IT-ABC) Pass | **충족** (17/17) |
+| Major Defect 조치 | **충족** — #30·DEF-01 수정, CHG-01 인터페이스 정의서 v1.1 개정, CHG-02·03 변경요청 CR-03 승인·요구사항 명세서 v1.2 반영 |
 
-CHG-01\~03 처리가 끝나면 형상관리(configuration-status.md)에 BL-L5로 기록한다.
+종료 조건을 충족해 형상관리(configuration-status.md)에 BL-L5로 기록한다.
 
 ## 9. 변경 이력
 
@@ -154,3 +170,4 @@ CHG-01\~03 처리가 끝나면 형상관리(configuration-status.md)에 BL-L5로
 | --- | --- | --- |
 | v0.1 | 11/29 | Step-1 결과, 결함 #30\~#33 |
 | v1.0 | 12/6 | MOD-A 바코드(PR #44) 연결 후 Step-2·3 수행, 자동 시험 스크립트 도입, 변경·추적성 문제 CHG-01\~04 기록 |
+| v1.1 | 12/6 | PR #46 검토 중 결함 DEF-01 발견·해결, 시험 IT-ABC-008 추가, CHG-04 해결, CR-03·04 승인, 배포(오프라인) 시험 추가 |

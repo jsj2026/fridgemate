@@ -164,3 +164,5 @@ button.alert-line:hover{border-color:currentColor}
 /* [이석환] 등록 (register.js) */
 .reg-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .form{display:flex;flex-direction:column;gap:12px}
+.rc-views{margin:6px 0 2px}
+.rc-views button{flex:0 0 auto;padding:0 12px;white-space:nowrap}
