@@ -2,24 +2,28 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.0 |
+| 버전 | v1.1 |
 | 관리 | 이정남 (통합 담당) |
 | 기준 문서 | [시스템·소프트웨어 요구사항 명세서](../requirements/system-software-requirements-specification.md) (SYS 17, FUN 54, DAT 12, INT 12, NFR 37) |
 | 함께 보는 문서 | [인터페이스 정의서](../architecture/interface-definition.md), [통합 시험 기록](../integration/integration-test-record.md) |
-| 기준일 | 2026-11-29 (main 브랜치 코드 확인) |
+| 기준일 | 2026-12-06 (main `39fbc10`, 바코드 PR #44 반영, 시험 결과 반영) |
 
 요구사항마다 할당 모듈, 구현 근거(파일·PR), 현재 상태, 검증 계획을 연결한다. 최종보고서의 Final RTM은 이 표에 단위·통합·수락 시험 결과를 채워 완성한다.
 
-상태: **구현** / **부분**(일부만 구현) / **미구현** / R2·제외(이번 학기 범위 밖)
+상태: **구현** / **부분**(일부만 구현) / **미구현** / **변경**(요구사항과 다른 방식으로 구현, 변경요청 필요) / **R2 이월**(이번 학기 PO 결정으로 다음 Release로 넘김) / R2·제외(처음부터 이번 학기 범위 밖)
+
+시험 결과: [단위시험 LITE-05C](../test/unit-test-record-mod-c.md), [통합시험 LITE-06](../integration/integration-test-record.md), [검증·인수 LITE-07](../verification/verification-acceptance-record.md)
 
 ## 1. 현황 요약 (R1 기능·데이터·인터페이스 요구사항)
 
-| 구현 | 부분 | 미구현 | 합계 |
-| --- | --- | --- | --- |
-| 40 | 5 | 18 | 63 |
+| 구현 | 부분 | 변경 | 미구현 | R2 이월 | 합계 |
+| --- | --- | --- | --- | --- | --- |
+| 44 | 8 | 2 | 2 | 7 | 63 |
 
-**R1 Must 중 미완료**: FUN-007, FUN-008, FUN-009, FUN-010, INT-001, INT-002, INT-003, INT-004  
-대부분 MOD-A 바코드 기능(#35)이다. 최종 제출 전까지 Must 미완료 0건(Trace Gap 0)이 목표다.
+11/29 대비: 바코드(PR #44)로 구현 40 → 44, OCR 7개는 12/6 PO 결정으로 R2 이월.
+
+**R1 Must 중 미완료 (Trace Gap 후보)**: FUN-007·INT-002(EAN-13만), FUN-008(가상 DB), INT-003·INT-004(공개 DB 미사용).  
+모두 "공개 상품 DB 대신 내장 가상 DB, EAN-13만"이라는 같은 설계 변경에서 나왔다. 변경요청 CR-03이 승인되면 요구사항을 R1 실제 범위에 맞게 고치고(공개 DB·다른 형식은 R2), Trace Gap 0이 된다. (통합시험 기록 CHG-03)
 
 ## 2. 시스템 요구사항 → 모듈 할당
 
@@ -50,22 +54,22 @@
 | FUN-004 | 식재료 상태를 색상과 문자 라벨("임박 D-2", "오늘까지", "기한 지남")로 … | Must | R1 | MOD-C 이정남 | list.js, utils.js (PR #20) | 구현 | IT-BC-002 화면 확인, UT 예정 |
 | FUN-005 | 목록을 소비기한 임박순(기본값), 등록순, 이름순으로 정렬할 수 | Should | R1 | MOD-C 이정남 | list.js (feature/list-integration) | 구현 | 임박순·최근 등록순·이름순 (11/29 확인) |
 | FUN-006 | 품목명의 부분 일치로 식재료를 검색할 수 | Should | R1 | MOD-C 이정남 | list.js (feature/list-integration) | 구현 | 품목명 부분 일치 검색 (11/29 확인) |
-| FUN-007 | 단말 카메라 영상에서 EAN-13, EAN-8, UPC-A 바코드를 인식 | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 구현 중 |
-| FUN-008 | 인식한 바코드로 상품 정보 캐시와 공개 상품 DB를 차례로 조회하여 상품명과 분류를… | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 구현 중 |
-| FUN-009 | 바코드가 10초 동안 인식되지 않거나 카메라 권한이 거부되면 바코드 번호 직접 입력… | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 구현 중 |
-| FUN-010 | 공개 상품 DB에 상품 정보가 없거나 5초 안에 응답이 없으면 상품명 직접 입력으로… | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 구현 중 |
-| FUN-011 | 사용자가 입력한 상품명을 바코드와 함께 단말에 저장하여 같은 바코드의 다음 스캔에서… | Should | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 구현 중 |
-| FUN-012 | 같은 바코드의 미처리 식재료가 있으면 "새로 추가"와 "수량 더하기" 중 하나를 사… | Should | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 구현 중 |
-| FUN-013 | 바코드 없이 품목명, 수량, 단위, 보관 위치, 소비기한을 입력하여 식재료를 등록할 수 | Must | R1 | MOD-A 이석환 | register.js 기본 폼 (PR #20) | 구현 | IT-AC-001 예정 |
+| FUN-007 | 단말 카메라 영상에서 EAN-13, EAN-8, UPC-A 바코드를 인식 | Must | R1 | MOD-A 이석환 | barcode.js (PR #44) | 부분 | EAN-13만 인식 (EAN-8·UPC-A 미지원) → CHG-03. 휴대폰 카메라 실측 필요 |
+| FUN-008 | 인식한 바코드로 상품 정보 캐시와 공개 상품 DB를 차례로 조회하여 상품명과 분류를… | Must | R1 | MOD-A 이석환 | barcode.js, data/demo-products.json (PR #44) | 부분 | 공개 상품 DB 대신 내장 가상 DB 100개 조회 → CHG-03. IT-AC-003 Pass |
+| FUN-009 | 바코드가 10초 동안 인식되지 않거나 카메라 권한이 거부되면 바코드 번호 직접 입력… | Must | R1 | MOD-A 이석환 | barcode.js (PR #44) | 구현 | IT-AC-001 Pass (카메라 없음 → 번호 직접 입력) |
+| FUN-010 | 공개 상품 DB에 상품 정보가 없거나 5초 안에 응답이 없으면 상품명 직접 입력으로… | Must | R1 | MOD-A 이석환 | barcode.js, register.js (PR #44) | 구현 | IT-AC-005\~008 Pass |
+| FUN-011 | 사용자가 입력한 상품명을 바코드와 함께 단말에 저장하여 같은 바코드의 다음 스캔에서… | Should | R1 | MOD-A 이석환 | - | 미구현 | Should. 입력한 상품명 저장 없음 → R2 후보 |
+| FUN-012 | 같은 바코드의 미처리 식재료가 있으면 "새로 추가"와 "수량 더하기" 중 하나를 사… | Should | R1 | MOD-A 이석환 | - | 미구현 | Should. 같은 바코드 중복 확인 없음 → R2 후보 |
+| FUN-013 | 바코드 없이 품목명, 수량, 단위, 보관 위치, 소비기한을 입력하여 식재료를 등록할 수 | Must | R1 | MOD-A 이석환 | register.js 기본 폼 (PR #20) | 구현 | IT-AC-006, AT-01 Pass |
 | FUN-014 | 품목명 입력 시 내장 품목 사전에서 일치하는 품목을 최대 5개 자동완성으로 제안 | Should | R1 | MOD-A 이석환 | register.js | 부분 | #35와 함께 보완 |
 | FUN-015 | 선택한 품목 분류의 권장 보관기간으로 소비기한 기본값과 기본 보관 위치를 채워야 한다. | Should | R1 | MOD-A 이석환 | register.js | 부분 | #35와 함께 보완 |
-| FUN-016 | 품목명·수량·보관 위치·소비기한 중 하나라도 비어 있거나 수량이 0 이하이면 저장하… | Must | R1 | MOD-C 이정남 | storage.js validate (PR #20) | 구현 | UT 예정 |
-| FUN-017 | 카메라 촬영 또는 단말 사진 선택으로 소비기한 이미지를 입력받아야 한다. | Should | R1 | MOD-A 이석환 | ocr.js | 미구현 | #35 구현 중 |
-| FUN-018 | 브라우저 안에서 동작하는 OCR 엔진으로 이미지의 숫자와 날짜 구분 문자를 인식 | Should | R1 | MOD-A 이석환 | ocr.js | 미구현 | #35 구현 중 |
-| FUN-019 | 인식 문자열에서 날짜 후보를 추출하고 "제조" 표기가 붙은 날짜를 소비기한 후보에서… | Should | R1 | MOD-A 이석환 | ocr.js | 미구현 | #35 구현 중 |
-| FUN-020 | 날짜 후보가 없거나 2개 이상이면 소비기한 칸을 빈칸으로 두고 후보 목록에서 사용자… | Should | R1 | MOD-A 이석환 | ocr.js | 미구현 | #35 구현 중 |
-| FUN-021 | 사용자가 확인·수정하고 "적용"을 누른 경우에만 OCR 결과를 등록 화면에 반영 | Should | R1 | MOD-A 이석환 | ocr.js | 미구현 | #35 구현 중 |
-| FUN-022 | OCR 인식에 실패하면 실패 안내와 함께 수동 입력으로 전환 | Should | R1 | MOD-A 이석환 | ocr.js | 미구현 | #35 구현 중 |
+| FUN-016 | 품목명·수량·보관 위치·소비기한 중 하나라도 비어 있거나 수량이 0 이하이면 저장하… | Must | R1 | MOD-C 이정남 | storage.js validate (PR #20) | 구현 | UT-C-04, IT-AC-005 Pass |
+| FUN-017 | 카메라 촬영 또는 단말 사진 선택으로 소비기한 이미지를 입력받아야 한다. | Should | R1 | MOD-A 이석환 | ocr.js (빈 틀) | R2 이월 | 12/6 PO 결정 (위험 S-01). 버튼은 "준비 중" 안내 (IT-AC-009) |
+| FUN-018 | 브라우저 안에서 동작하는 OCR 엔진으로 이미지의 숫자와 날짜 구분 문자를 인식 | Should | R1 | MOD-A 이석환 | ocr.js (빈 틀) | R2 이월 | 12/6 PO 결정 |
+| FUN-019 | 인식 문자열에서 날짜 후보를 추출하고 "제조" 표기가 붙은 날짜를 소비기한 후보에서… | Should | R1 | MOD-A 이석환 | ocr.js (빈 틀) | R2 이월 | 12/6 PO 결정 |
+| FUN-020 | 날짜 후보가 없거나 2개 이상이면 소비기한 칸을 빈칸으로 두고 후보 목록에서 사용자… | Should | R1 | MOD-A 이석환 | ocr.js (빈 틀) | R2 이월 | 12/6 PO 결정 |
+| FUN-021 | 사용자가 확인·수정하고 "적용"을 누른 경우에만 OCR 결과를 등록 화면에 반영 | Should | R1 | MOD-A 이석환 | ocr.js (빈 틀) | R2 이월 | 12/6 PO 결정 |
+| FUN-022 | OCR 인식에 실패하면 실패 안내와 함께 수동 입력으로 전환 | Should | R1 | MOD-A 이석환 | ocr.js (빈 틀) | R2 이월 | 12/6 PO 결정 |
 | FUN-023 | 제품 앞면 사진에서 상품명을 인식 | Could | R2 | - | - | R2 | 범위 밖 |
 | FUN-024 | 사용자가 요청하면 제품 사진을 AI 이미지 분석 서비스로 보내 상품명과 소비기한을 추출 | Won't | 제외 | - | - | 제외 | 범위 밖 |
 | FUN-025 | 식재료의 품목명, 수량, 소비기한, 보관 위치를 수정할 수 | Must | R1 | MOD-B 이지선 | process.js (PR #26) | 구현 | PR #26 리뷰 확인, UT 예정 |
@@ -88,7 +92,7 @@
 | FUN-042 | 백업 파일을 가져올 때 파일 형식과 스키마 버전을 검증하고, 검증에 실패하면 기존 … | Should | R1 | MOD-B 이지선 | backup.js, storage.js (PR #29) | 구현 | UT 예정 |
 | FUN-043 | 백업을 가져올 때 "합치기"와 "덮어쓰기" 중 선택하게 하고, 덮어쓰기는 삭제될 건… | Should | R1 | MOD-B 이지선 | backup.js, storage.js (PR #29) | 구현 | UT 예정 |
 | FUN-044 | 네트워크 연결이 없어도 목록 조회, 직접 입력 등록, 수정, 소비·폐기 처리를 제공 | Should | R1 | MOD-C 이정남 | app.js 오프라인 표시 | 부분 | 데이터는 단말 저장, 앱 파일 오프라인 캐시(Service Worker) 없음 |
-| FUN-045 | 오프라인 상태에서 바코드 상품 조회가 필요하면 오프라인 안내 후 상품명 직접 입력으… | Should | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 이후 |
+| FUN-045 | 오프라인 상태에서 바코드 상품 조회가 필요하면 오프라인 안내 후 상품명 직접 입력으… | Should | R1 | MOD-A 이석환 | barcode.js (PR #44) | 구현 | 오프라인이면 안내 후 직접 입력 (코드 확인) |
 | FUN-046 | 월별 소비·폐기 품목 수와 폐기 비율을 요약해 보여줘야 한다. | Could | R2 | - | - | R2 | 범위 밖 |
 | FUN-047 | 이메일과 비밀번호로 회원가입과 로그인을 제공 | Could | R2 | - | - | R2 | 범위 밖 |
 | FUN-048 | 그룹 관리자가 생성 후 7일간 유효한 초대 링크로 구성원을 초대할 수 | Could | R2 | - | - | R2 | 범위 밖 |
@@ -110,14 +114,14 @@
 | DAT-010 | 백업 파일은 schemaVersion, exportedAt, items, histo… | Should | R1 | MOD-B 이지선 | storage.js exportAll / backup.js | 구현 | UT 예정 |
 | DAT-011 | R1에서 이름·이메일·전화번호와 같은 개인 식별정보를 수집·저장하지 | Must | R1 | MOD-C 이정남 | storage.js (개인정보 칸 없음) | 구현 | 검사(I) |
 | DAT-012 | 사용자 계정·냉장고 그룹 레코드(사용자 ID, 이메일, 비밀번호 해시, 그룹 ID,… | Could | R2 | - | - | R2 | 범위 밖 |
-| INT-001 | 브라우저 카메라 API로 후면 카메라 영상을 받아 단말 안에서 처리하고, 영상·사진… | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 |
-| INT-002 | 바코드 인식 모듈은 EAN-13, EAN-8, UPC-A 형식의 번호를 문자열로 반환 | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 |
-| INT-003 | 공개 상품 DB를 HTTPS GET으로 조회하고, 5초 안에 응답이 없으면 실패로 처리 | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 |
-| INT-004 | 공개 상품 DB의 이용조건(요청 식별 정보 표기, 호출 제한, 출처 표시)을 준수 | Must | R1 | MOD-A 이석환 | barcode.js | 미구현 | #35 |
+| INT-001 | 브라우저 카메라 API로 후면 카메라 영상을 받아 단말 안에서 처리하고, 영상·사진… | Must | R1 | MOD-A 이석환 | barcode.js (PR #44) | 구현 | 후면 카메라, 기기 안 처리 (코드 확인). 휴대폰 실측 필요 |
+| INT-002 | 바코드 인식 모듈은 EAN-13, EAN-8, UPC-A 형식의 번호를 문자열로 반환 | Must | R1 | MOD-A 이석환 | barcode.js (PR #44) | 부분 | EAN-13 13자리 문자열만 → CHG-03. IT-AC-002 Pass |
+| INT-003 | 공개 상품 DB를 HTTPS GET으로 조회하고, 5초 안에 응답이 없으면 실패로 처리 | Must | R1 | MOD-A 이석환 | - | 변경 | 공개 DB HTTPS 조회 대신 내장 가상 DB → CHG-03 (변경요청 CR-03) |
+| INT-004 | 공개 상품 DB의 이용조건(요청 식별 정보 표기, 호출 제한, 출처 표시)을 준수 | Must | R1 | MOD-A 이석환 | - | 변경 | 공개 DB 미사용으로 해당 없음 → CHG-03 (변경요청 CR-03) |
 | INT-005 | 브라우저 영구 저장소(IndexedDB 또는 동등 기능)에 데이터를 저장하고, 저장… | Must | R1 | MOD-C 이정남 | storage.js localStorage | 구현 | IndexedDB와 동등한 브라우저 영구 저장소 사용 |
 | INT-006 | 브라우저 Notification API로 단말 알림을 표시하고, 권한이 없으면 앱 … | Should | R1 | MOD-B 이지선 | alert.js, settings.js | 구현 | IT-BC-005 Pass |
 | INT-007 | 백업 파일을 `fridgemate-backup-YYYYMMDD.json` 이름으로 … | Should | R1 | MOD-B 이지선 | backup.js | 구현 | UT 예정 |
-| INT-008 | OCR 엔진 인터페이스는 이미지 1장을 입력받아 인식 문자열과 문자별 신뢰도를 반환 | Should | R1 | MOD-A 이석환 | ocr.js | 미구현 | #35 |
+| INT-008 | OCR 엔진 인터페이스는 이미지 1장을 입력받아 인식 문자열과 문자별 신뢰도를 반환 | Should | R1 | MOD-A 이석환 | ocr.js (빈 틀) | R2 이월 | 12/6 PO 결정 |
 | INT-009 | 화면은 하단 탭 4개(목록, 등록, 레시피, 설정)로 구성하고, 목록 화면에서 등록… | Should | R1 | MOD-C 이정남 | index.html, app.js | 구현 | 화면 확인 |
 | INT-010 | 서버 API는 `/api/v1` 경로와 UTF-8 JSON을 사용하고 오류 응답에 … | Could | R2 | - | - | R2 | 범위 밖 |
 | INT-011 | 인증 API는 로그인 성공 시 만료 시간이 있는 Token을 발급 | Could | R2 | - | - | R2 | 범위 밖 |
@@ -173,3 +177,4 @@
 | --- | --- | --- |
 | v0.1 | 11/1 | 최초 작성 (PR #23). 임시 요구사항 번호(FR-ING 등) 사용 |
 | v1.0 | 11/29 | 요구사항 명세서의 실제 ID(SYS·FUN·DAT·INT·NFR) 기준으로 전면 정정, 모듈 할당·구현 근거·상태·Issue 연결 |
+| v1.1 | 12/6 | 바코드(PR #44) 반영, OCR R2 이월, 단위·통합·인수시험 결과 연결, "변경"·"R2 이월" 상태 추가 |
