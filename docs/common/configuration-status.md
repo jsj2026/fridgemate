@@ -15,13 +15,13 @@
 | --- | --- | --- | --- | --- |
 | BL-L0 | 계획 | 프로젝트 정의서, 추진계획서 (v0.2) | PR #19, 10/23 중간과제 제출 | 확정 |
 | BL-L1 | ConOps | 운용개념서, User Class, Use Case·시나리오 | PR #16, #19, 10/23 제출 | 확정 |
-| BL-L2 | 요구사항 | 시스템·소프트웨어 요구사항 명세서, 요구사항 추적표 | PR #15, #17, #19, 10/23 제출 | 확정 |
-| BL-L3 | 아키텍처 | 체계 구성도 v1.0, 인터페이스 정의서 v1.0 | PR #23(v0.1), PR #37(v1.0, Issue #33) | 확정 (태그 예정) |
-| BL-L4C | 모듈 C | MOD-C 설계서, 공통 기반·목록·레시피 코드 | PR #20, #21, #22, #37 | 구현 완료 (정렬·검색 보완 필요) |
-| BL-L4B | 모듈 B | MOD-B 설계서, 처리·알림·설정·백업 코드 | PR #26\~#29 (이정남 승인), #37 | 구현 완료 |
-| BL-L4A | 모듈 A | MOD-A 설계서, 등록·바코드·OCR 코드 | PR #24(설계, 이지선 승인) | **구현 중 (#35)** |
-| BL-L5 | 통합 | 통합 시험 기록 v0.1 | PR #36 | 진행 중 (Step-1 완료) |
-| BL-L6 | 검증·수락 | 검증·수락 기록 | - | 예정 |
+| BL-L2 | 요구사항 | 시스템·소프트웨어 요구사항 명세서 v1.2, 요구사항 추적표 | PR #15, #17, #19, 10/23 제출 → v1.1(PR #43, AI 교차 리뷰), v1.2(12/6, CR-03·04) | 확정 |
+| BL-L3 | 아키텍처 | 체계 구성도 v1.0, 인터페이스 정의서 v1.1 | PR #23(v0.1), PR #37(v1.0, Issue #33), 12/6 v1.1(CHG-01) | 확정 (태그 예정) |
+| BL-L4C | 모듈 C | MOD-C 설계서, 공통 기반·목록·레시피 코드, sw.js | PR #20\~#22, #39, 12/6 업데이트 | 구현 완료, 단위시험 19/19 Pass |
+| BL-L4B | 모듈 B | MOD-B 설계서, 처리·알림·설정·백업 코드 | PR #26\~#29 (이정남 승인), #46 | 구현 완료 |
+| BL-L4A | 모듈 A | MOD-A 설계서, 등록·바코드 코드, 가상 상품 DB | PR #24(설계), #44(바코드) | 바코드 구현 완료, OCR R2 이월 (CR-04) |
+| BL-L5 | 통합 | 통합 시험 기록 v1.1 | PR #36, #47, 12/6 | 확정 (Step-1\~3, 배포 확인 Pass) |
+| BL-L6 | 검증·수락 | 검증·수락 기록 v1.0 | PR #47, 12/6 | 확정 (AT 3/3 Pass) |
 | FINAL | 종료 | 최종보고서, Final RTM | - | 예정 |
 
 ## 2. 형상 항목 목록
@@ -58,11 +58,14 @@
 
 | Issue | 종류 | 내용 | 상태 |
 | --- | --- | --- | --- |
-| [#30](https://github.com/jsj2026/fridgemate/issues/30) | Defect | 알림 필터·일괄 처리가 목록과 연결되지 않음 | Open |
-| [#31](https://github.com/jsj2026/fridgemate/issues/31) | Defect | 알림 요약 화면 스타일 누락 | Open |
-| [#32](https://github.com/jsj2026/fridgemate/issues/32) | Change | "유통기한" → "소비기한" 문구 통일 | Open |
+| [#30](https://github.com/jsj2026/fridgemate/issues/30) | Defect | 알림 필터·일괄 처리가 목록과 연결되지 않음 | 수정 (PR #39), 재시험 Pass |
+| [#31](https://github.com/jsj2026/fridgemate/issues/31) | Defect | 알림 요약 화면 스타일 누락 | 수정 (PR #39), 재시험 Pass |
+| [#32](https://github.com/jsj2026/fridgemate/issues/32) | Change | "유통기한" → "소비기한" 문구 통일 | 수정 (PR #39, manifest는 12/6) |
 | [#33](https://github.com/jsj2026/fridgemate/issues/33) | Change | 인터페이스 정의서를 실제 코드 기준으로 정정 | Closed (PR #37) |
-| [#35](https://github.com/jsj2026/fridgemate/issues/35) | Feature | MOD-A 바코드·OCR 구현 및 앱 연결 | Open |
+| [#35](https://github.com/jsj2026/fridgemate/issues/35) | Feature | MOD-A 바코드·OCR 구현 및 앱 연결 | 바코드 PR #44, OCR R2 이월 (CR-04) → 종료 가능 |
+| DEF-01 | Defect | 폐기 처리 이력이 '소비'로 저장 (process.js ↔ storage.js 데이터 약속 불일치) | 수정 (PR #46), 재시험 Pass |
+| CR-03 | Change | 바코드 R1 범위: 내장 가상 DB·EAN-13, 공개 DB 연동은 R2 | 승인 (PO, 12/6), 명세서 v1.2 반영 |
+| CR-04 | Change | 소비기한 OCR R2 이월 | 승인 (PO, 12/6), 명세서 v1.2 반영 |
 | [#25](https://github.com/jsj2026/fridgemate/issues/25) | Feature | 수정·삭제, 소비·폐기 처리, 이력 | Closed (PR #26) |
 
 ## 5. 변경 이력
@@ -71,3 +74,4 @@
 | --- | --- | --- |
 | v0.1 | 11/1 | 최초 작성 (PR #23) |
 | v1.0 | 11/29 | 지침서 BL-L0\~L6 기준으로 베이스라인 정리, 형상 항목·태그 계획·Issue 목록 추가 |
+| v1.1 | 12/6 | BL-L2·L3·L4·L5·L6 갱신 (바코드 PR #44, #46, CR-03·04, 시험 기록) |

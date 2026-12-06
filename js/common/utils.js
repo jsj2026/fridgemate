@@ -110,7 +110,7 @@ window.FM = window.FM || {};
     const f = util.findFood(item.name);
     if (f && f.emoji) return f.emoji;
     const byCat = { '유제품': '🥛', '채소': '🥬', '과일': '🍎', '육류': '🥩', '수산물': '🐟',
-                    '냉동식품': '🥟', '가공식품': '🥫', '반찬': '🍱', '음료': '🧃', '양념': '🧂' };
+                    '냉동식품': '🥟', '가공식품': '🥫', '반찬': '🍱', '음료': '🧃', '양념': '🧂', '곡류': '🌾' };
     return byCat[item.category] || '🧊';
   };
 

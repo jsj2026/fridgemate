@@ -2,6 +2,7 @@
  * 레시피 추천 — 담당: 이정남  (EPIC-05, USE-09, SCN-05)
  * 요구사항: FUN-037 보유 재료 1개 이상 쓰는 레시피 / FUN-038 임박 재료 많이 쓰는 순
  *          FUN-039 있는 재료·부족한 재료 표시 / FUN-040 결과 없음 안내
+ *          12/6 추가: 재료 다른 이름(alias) 맞추기, 보기 필터(전체 / 바로 만들 수 있어요 / 임박 재료)
  * 화면 자리: #recipe-area
  * 데이터: data/recipes.js 의 FM_RECIPES (재료 양·양념·요리 순서·팁 포함)
  * ========================================================================= */
@@ -11,11 +12,22 @@
   /** 재료 항목에서 이름·양 꺼내기 (예전 형식 '두부' 문자열도 지원) */
   function ing(x) { return typeof x === 'string' ? { name: x, amount: '' } : x; }
 
-  /** 레시피 재료 이름과 보유 식재료를 맞춰 보기
-   *  예) 재료 '우유' ↔ 보유 '서울우유 1L' 처럼 이름에 포함돼 있으면 같은 재료로 봄 */
-  function findOwned(name, items) {
+  /** 보유 식재료 이름이 재료 이름 n과 같은 재료인지
+   *  - 같은 이름이면 같음
+   *  - 두 글자 이상이면 포함 관계로 봄: 재료 '우유' ↔ 보유 '서울우유 1L', 재료 '고등어' ↔ '손질 고등어'
+   *  - 한 글자 재료('무', '햄')는 띄어쓰기 단위로만 비교: '슬라이스 햄'은 맞지만 '무염 버터'는 '무'가 아님 */
+  function sameFood(itemName, n) {
+    if (itemName === n) return true;
+    if (n.length >= 2) return itemName.indexOf(n) >= 0;
+    return itemName.split(/\s+/).indexOf(n) >= 0;
+  }
+
+  /** 레시피 재료와 보유 식재료 맞추기. 재료의 다른 이름(alias)도 함께 봄
+   *  예) 재료 '국거리 소고기'(alias '양지') ↔ 바코드로 등록한 '소 양지 국거리' */
+  function findOwned(it, items) {
+    const names = [it.name].concat(it.alias || []);
     return items.find(function (i) {
-      return i.name === name || i.name.indexOf(name) >= 0;
+      return names.some(function (n) { return sameFood(i.name, n); });
     }) || null;
   }
 
@@ -29,7 +41,7 @@
     (window.FM_RECIPES || []).forEach(function (r) {
       const rows = (r.ingredients || []).map(function (x) {
         const it = ing(x);
-        const owned = findOwned(it.name, items);
+        const owned = findOwned(it, items);
         let state = 'missing';
         if (owned) {
           const k = FM.util.status(owned.expiryDate).key;
@@ -55,6 +67,15 @@
     return list;
   }
 
+  /* 보기 필터: 'all' 전체 | 'ready' 부족한 재료 없이 바로 만들 수 있는 요리 | 'urgent' 임박 재료를 쓰는 요리 */
+  let view = 'all';
+  const VIEWS = { all: '전체', ready: '바로 가능', urgent: '임박 재료' };
+  function inView(x, v) {
+    if (v === 'ready') return x.missingCount === 0;
+    if (v === 'urgent') return x.urgentCount > 0;
+    return true;
+  }
+
   const esc = function (s) { return FM.util.escape(s); };
   const STATE_LABEL = { urgent: '임박', have: '있음', missing: '부족' };
 
@@ -70,11 +91,25 @@
 
   function render() {
     const area = document.getElementById('recipe-area');
-    const list = recommend();
+    const all = recommend();
+    const list = all.filter(function (x) { return inView(x, view); });
 
     let html = '<h2>오늘 뭐 먹지?</h2>' +
       '<p class="muted" style="margin:0 0 4px;font-size:.85rem">냉장고에 있는 재료로 만들 수 있는 요리예요. 임박 재료를 많이 쓰는 요리가 위에 있어요.</p>';
 
+    if (all.length) {
+      html += '<nav class="chips rc-views" aria-label="레시피 보기">' + Object.keys(VIEWS).map(function (k) {
+        const n = all.filter(function (x) { return inView(x, k); }).length;
+        return '<button type="button" data-view="' + k + '" aria-pressed="' + (k === view) + '">' + VIEWS[k] + ' ' + n + '</button>';
+      }).join('') + '</nav>';
+    }
+
+    if (all.length && !list.length) {
+      html += '<div class="placeholder"><b>' + (view === 'ready' ? '부족한 재료 없이 만들 수 있는 요리가 아직 없어요' : '임박 재료를 쓰는 요리가 없어요') +
+        '</b>"전체"를 누르면 재료를 조금 사서 만들 수 있는 요리를 볼 수 있어요.</div>';
+      area.innerHTML = html;
+      return;
+    }
     if (!list.length) {
       // FUN-040
       html += '<div class="placeholder"><b>지금 재료로 추천할 레시피가 없어요</b>재료를 더 등록하면 추천이 나타나요.</div>';
@@ -140,6 +175,8 @@
 
   function init() {
     document.getElementById('recipe-area').addEventListener('click', function (e) {
+      const v = e.target.closest('button[data-view]');
+      if (v) { view = v.dataset.view; render(); return; }
       const b = e.target.closest('button[data-idx]');
       if (!b) return;
       const list = document.getElementById('recipe-area')._list || [];

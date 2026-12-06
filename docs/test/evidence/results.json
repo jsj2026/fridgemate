@@ -125,7 +125,7 @@
   "title": "있는 재료·부족한 재료 표시",
   "req": "FUN-039",
   "expected": "카드에 \"있는 재료\"(임박 재료 강조)와 \"부족한 재료\" 구분 표시",
-  "actual": "있는 재료 칸=True, 부족한 재료 칸=True, 임박 강조 칩=5개",
+  "actual": "있는 재료 칸=True, 부족한 재료 칸=True, 임박 강조 칩=9개",
   "result": "Pass",
   "note": ""
  },
@@ -140,12 +140,52 @@
   "note": ""
  },
  {
+  "id": "UT-C-16",
+  "group": "UT-C",
+  "title": "바코드 상품 이름과 레시피 재료 맞추기 (다른 이름)",
+  "req": "FUN-037, FUN-038, DAT-013",
+  "expected": "\"한우 등심 구이용\"(임박)→소고기 등심구이 맨 위, \"소 양지 국거리\"→소고기뭇국 추천",
+  "actual": "🥩 소고기 등심구이 > 🍲 소고기뭇국 > 🍞 프렌치토스트",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-C-17",
+  "group": "UT-C",
+  "title": "한 글자 재료는 낱말로만 비교 (\"무\" ≠ \"무염 버터\")",
+  "req": "FUN-039",
+  "expected": "소고기뭇국의 \"무\"는 부족한 재료로 표시",
+  "actual": "부족한 재료: 무대파 재료 양·만드는 법 보기",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-C-18",
+  "group": "UT-C",
+  "title": "\"바로 가능\"(부족 재료 없음) 보기 필터",
+  "req": "FUN-038, FUN-039",
+  "expected": "부족한 재료가 없는 요리만 표시 (오이·양파 → 오이무침)",
+  "actual": "🥒 오이무침 / 부족 재료 있는 카드 0개",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-C-19",
+  "group": "UT-C",
+  "title": "내장 데이터 기준 (품목 사전·레시피)",
+  "req": "DAT-009",
+  "expected": "품목 200개 이상·이름 중복 없음, 레시피 재료 이름이 모두 품목 사전에 있음",
+  "actual": "품목 204개(중복 0), 레시피 42개, 사전에 없는 재료 0개 []",
+  "result": "Pass",
+  "note": ""
+ },
+ {
   "id": "UT-C-15",
   "group": "UT-C",
   "title": "300건 목록 표시 시간",
   "req": "SYS-009, NFR-PERF-003",
   "expected": "2초(2000ms) 이내",
-  "actual": "191ms, 300건 표시 (헤드리스 PC)",
+  "actual": "246ms, 300건 표시 (헤드리스 PC)",
   "result": "Pass",
   "note": ""
  },
@@ -290,6 +330,16 @@
   "note": ""
  },
  {
+  "id": "IT-ABC-008",
+  "group": "IT-ABC",
+  "title": "처리 이력 종류 기록 (소비/폐기 구분)",
+  "req": "FUN-028, DAT-005, ICD 이력 형식",
+  "expected": "우유=소비, 두부·요거트=폐기",
+  "actual": "우유:소비, 우유:소비, 두부:폐기, 요거트:폐기",
+  "result": "Pass",
+  "note": "12/6 추가: 처음 시험은 이력 개수만 확인해 결함을 놓침"
+ },
+ {
   "id": "IT-ABC-006",
   "group": "IT-ABC",
   "title": "설정(B) 임박 기준 변경 → 상태 판정(C) 즉시 반영",
@@ -306,6 +356,26 @@
   "req": "FUN-041, DAT-010",
   "expected": "JSON 파일에 현재 재료 포함",
   "actual": "파일명 fridgemate-backup-20261206.json, items 1건",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "IT-DEP-001",
+  "group": "IT-DEP",
+  "title": "앱 파일 미리 저장 (Service Worker 설치)",
+  "req": "SYS-007, FUN-044, SYS-013",
+  "expected": "Service Worker가 화면을 관리, 앱 파일 저장",
+  "actual": "관리 중=True, 저장된 파일 23개",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "IT-DEP-002",
+  "group": "IT-DEP",
+  "title": "인터넷 없이 앱 열기 → 목록 보기 → 직접 입력 등록",
+  "req": "SYS-007, FUN-044",
+  "expected": "오프라인 표시, 목록 표시, 등록 후 1건 늘어남",
+  "actual": "오프라인 표시=True, 목록 2건 → 등록 후 3건",
   "result": "Pass",
   "note": ""
  },
