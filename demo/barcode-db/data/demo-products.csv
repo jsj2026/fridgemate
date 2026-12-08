@@ -1,0 +1,101 @@
+﻿barcode,productName,brand,category,volume,storageType,demoExpiryDate,shelfLifeDays,weightG,quantity,unit,isDemo,testCase
+2001000000012,한우 등심 구이용,FM목장,육류,300g,냉장,null,5,300,1,팩,True,NORMAL
+2001000000029,한돈 삼겹살,FM목장,육류,600g,냉장,null,5,600,1,팩,True,NORMAL
+2001000000036,닭가슴살,FM목장,육류,1kg,냉동,null,180,1000,1,봉,True,NORMAL
+2001000000043,돼지 앞다리 불고기용,FM목장,육류,500g,냉장,null,4,500,1,팩,True,NORMAL
+2001000000050,소불고기 양념육,FM푸드,육류,800g,냉장,null,3,800,1,팩,True,NORMAL
+2001000000067,생닭 한 마리,FM목장,육류,1kg,냉장,null,3,1000,1,마리,True,NORMAL
+2001000000074,훈제 오리 슬라이스,FM푸드,육류,400g,냉장,null,30,400,1,팩,True,NORMAL
+2001000000081,소고기 다짐육,FM목장,육류,500g,냉동,null,90,500,1,팩,True,NORMAL
+2001000000098,돼지 목살 스테이크,FM목장,육류,700g,냉동,null,120,700,1,팩,True,NORMAL
+2001000000104,닭다리살 정육,FM목장,육류,600g,냉장,null,4,600,1,팩,True,NORMAL
+2001000000111,양념 LA갈비,FM푸드,육류,1.5kg,냉동,null,180,1500,1,팩,True,NORMAL
+2001000000128,차돌박이,FM목장,육류,300g,냉동,null,120,300,1,팩,True,NORMAL
+2001000000135,손질 고등어,FM수산,생선,2마리,냉동,null,90,null,2,마리,True,NORMAL
+2001000000142,갈치 토막,FM수산,생선,500g,냉동,null,120,500,1,팩,True,NORMAL
+2001000000159,생연어 필렛,FM수산,생선,300g,냉장,null,3,300,1,팩,True,NORMAL
+2001000000166,삼치 토막,FM수산,생선,400g,냉동,null,120,400,1,팩,True,NORMAL
+2001000000173,굴비 10미,FM수산,생선,10마리,냉동,null,180,null,10,마리,True,NORMAL
+2001000000180,동태 토막,FM수산,생선,800g,냉동,null,180,800,1,팩,True,NORMAL
+2001000000197,광어회,FM수산,생선,250g,냉장,null,0,250,1,팩,True,NORMAL
+2001000000203,참치 횟감,FM수산,생선,300g,냉동,null,60,300,1,팩,True,NORMAL
+2001000000210,코다리,FM수산,생선,4마리,냉동,null,90,null,4,마리,True,NORMAL
+2001000000227,꽁치,FM수산,생선,5마리,냉동,null,120,null,5,마리,True,NORMAL
+2001000000234,손질 장어,FM수산,생선,500g,냉동,null,90,500,1,팩,True,NORMAL
+2001000000241,훈제 연어,FM수산,생선,150g,냉장,null,20,150,1,팩,True,NORMAL
+2001000000258,부침 두부,FM푸드,가공식품,300g,냉장,null,10,300,1,모,True,NORMAL
+2001000000265,비엔나 소시지,FM푸드,가공식품,500g,냉장,null,30,500,1,봉,True,NORMAL
+2001000000272,슬라이스 햄,FM푸드,가공식품,200g,냉장,null,20,200,1,팩,True,NORMAL
+2001000000289,사각 어묵,FM푸드,가공식품,400g,냉장,null,14,400,1,봉,True,NORMAL
+2001000000296,냉동 고기만두,FM푸드,가공식품,1kg,냉동,null,270,1000,1,봉,True,NORMAL
+2001000000302,포기김치,FM푸드,가공식품,2kg,냉장,null,60,2000,1,통,True,NORMAL
+2001000000319,떡볶이 떡,FM푸드,가공식품,500g,냉장,null,10,500,1,봉,True,NORMAL
+2001000000326,냉동 피자,FM푸드,가공식품,400g,냉동,null,270,400,1,판,True,NORMAL
+2001000000333,베이컨,FM푸드,가공식품,250g,냉장,null,25,250,1,팩,True,NORMAL
+2001000000340,게맛살,FM푸드,가공식품,140g,냉장,null,30,140,1,봉,True,NORMAL
+2001000000357,냉동 새우볶음밥,FM푸드,가공식품,300g x 3봉,냉동,null,365,900,3,봉,True,NORMAL
+2001000000364,순두부,FM푸드,가공식품,350g,냉장,null,7,350,1,봉,True,NORMAL
+2001000000371,냉동 치킨너겟,FM푸드,가공식품,800g,냉동,null,270,800,1,봉,True,NORMAL
+2001000000388,생칼국수,FM푸드,가공식품,600g,냉장,null,14,600,1,봉,True,NORMAL
+2001000000395,대파,FM농장,채소,1단,냉장,null,7,null,1,단,True,NORMAL
+2001000000401,양파,FM농장,채소,1.5kg,냉장,null,30,1500,1,망,True,NORMAL
+2001000000418,당근,FM농장,채소,1kg,냉장,null,21,1000,1,봉,True,NORMAL
+2001000000425,애호박,FM농장,채소,1개,냉장,null,7,null,1,개,True,NORMAL
+2001000000432,양배추,FM농장,채소,1통,냉장,null,14,null,1,통,True,NORMAL
+2001000000449,시금치,FM농장,채소,300g,냉장,null,3,300,1,봉,True,NORMAL
+2001000000456,깻잎,FM농장,채소,30매,냉장,null,5,null,30,매,True,NORMAL
+2001000000463,상추,FM농장,채소,200g,냉장,null,4,200,1,봉,True,NORMAL
+2001000000470,콩나물,FM농장,채소,300g,냉장,null,3,300,1,봉,True,NORMAL
+2001000000487,브로콜리,FM농장,채소,1송이,냉장,null,7,null,1,송이,True,NORMAL
+2001000000494,파프리카,FM농장,채소,2개,냉장,null,10,null,2,개,True,NORMAL
+2001000000500,오이,FM농장,채소,3개,냉장,null,7,null,3,개,True,NORMAL
+2001000000517,냉동 혼합채소,FM농장,채소,1kg,냉동,null,365,1000,1,봉,True,NORMAL
+2001000000524,깐마늘,FM농장,채소,500g,냉장,null,21,500,1,봉,True,NORMAL
+2001000000531,사과,FM과수원,과일,5개,냉장,null,30,null,5,개,True,NORMAL
+2001000000548,딸기,FM과수원,과일,500g,냉장,null,3,500,1,팩,True,NORMAL
+2001000000555,샤인머스캣,FM과수원,과일,700g,냉장,null,10,700,1,송이,True,NORMAL
+2001000000562,냉동 블루베리,FM과수원,과일,1kg,냉동,null,365,1000,1,봉,True,NORMAL
+2001000000579,감귤,FM과수원,과일,2kg,냉장,null,14,2000,1,박스,True,NORMAL
+2001000000586,조각 수박,FM과수원,과일,1kg,냉장,null,1,1000,1,팩,True,NORMAL
+2001000000593,배,FM과수원,과일,3개,냉장,null,30,null,3,개,True,NORMAL
+2001000000609,키위,FM과수원,과일,6개,냉장,null,14,null,6,개,True,NORMAL
+2001000000616,복숭아,FM과수원,과일,4개,냉장,null,5,null,4,개,True,NORMAL
+2001000000623,냉동 망고,FM과수원,과일,500g,냉동,null,365,500,1,봉,True,NORMAL
+2001000000630,백미,FM농장,곡류,4kg,냉장,null,365,4000,1,포,True,NORMAL
+2001000000647,현미,FM농장,곡류,2kg,냉장,null,365,2000,1,포,True,NORMAL
+2001000000654,찹쌀,FM농장,곡류,1kg,냉장,null,365,1000,1,봉,True,NORMAL
+2001000000661,혼합 잡곡,FM농장,곡류,1kg,냉장,null,365,1000,1,봉,True,NORMAL
+2001000000678,냉동 흰밥,FM푸드,곡류,200g x 6개,냉동,null,180,1200,6,개,True,NORMAL
+2001000000685,귀리,FM농장,곡류,500g,냉장,null,180,500,1,봉,True,NORMAL
+2001000000692,떡국떡,FM푸드,곡류,1kg,냉동,null,180,1000,1,봉,True,NORMAL
+2001000000708,가래떡,FM푸드,곡류,1kg,냉동,null,180,1000,1,봉,True,NORMAL
+2001000000715,우유,FM목장,유제품,900mL,냉장,null,10,null,1,개,True,NORMAL
+2001000000722,저지방 우유,FM목장,유제품,1L,냉장,null,10,null,1,개,True,NORMAL
+2001000000739,플레인 요거트,FM목장,유제품,450g,냉장,null,14,450,1,통,True,NORMAL
+2001000000746,슬라이스 치즈,FM목장,유제품,270g(18매),냉장,null,60,270,18,매,True,NORMAL
+2001000000753,모짜렐라 치즈,FM목장,유제품,1kg,냉동,null,180,1000,1,봉,True,NORMAL
+2001000000760,무염 버터,FM목장,유제품,450g,냉장,null,120,450,1,개,True,NORMAL
+2001000000777,생크림,FM목장,유제품,500mL,냉장,null,10,null,1,개,True,NORMAL
+2001000000784,마시는 요구르트,FM목장,유제품,150mL x 4개,냉장,null,14,null,4,개,True,NORMAL
+2001000000791,크림치즈,FM목장,유제품,200g,냉장,null,60,200,1,통,True,NORMAL
+2001000000807,그릭요거트,FM목장,유제품,400g,냉장,null,21,400,1,통,True,NORMAL
+2002000000019,돼지갈비 찜용,FM목장,육류,1kg,냉동,null,null,1000,1,팩,True,MISSING_EXPIRY
+2002000000026,소 양지 국거리,FM목장,육류,500g,냉장,null,null,500,1,팩,True,MISSING_EXPIRY
+2002000000033,동태포,FM수산,생선,400g,냉동,null,null,400,1,봉,True,MISSING_EXPIRY
+2002000000040,냉동 연어 큐브,FM수산,생선,500g,냉동,null,null,500,1,봉,True,MISSING_EXPIRY
+2002000000057,메추리알 장조림,FM푸드,가공식품,300g,냉장,null,null,300,1,통,True,MISSING_EXPIRY
+2002000000064,모둠 버섯,FM농장,채소,400g,냉장,null,null,400,1,팩,True,MISSING_EXPIRY
+2002000000071,청경채,FM농장,채소,200g,냉장,null,null,200,1,봉,True,MISSING_EXPIRY
+2002000000088,냉동 딸기,FM과수원,과일,1kg,냉동,null,null,1000,1,봉,True,MISSING_EXPIRY
+2002000000095,흑미,FM농장,곡류,1kg,냉장,null,null,1000,1,봉,True,MISSING_EXPIRY
+2002000000101,체다 치즈 블록,FM목장,유제품,200g,냉장,null,null,200,1,개,True,MISSING_EXPIRY
+2003000000016,null,FM목장,육류,500g,냉장,null,4,500,1,팩,True,MISSING_NAME
+2003000000023,null,FM푸드,육류,1kg,냉동,null,180,1000,1,팩,True,MISSING_NAME
+2003000000030,null,FM수산,생선,400g,냉동,null,120,400,1,팩,True,MISSING_NAME
+2003000000047,null,FM푸드,가공식품,700g,냉동,null,270,700,1,봉,True,MISSING_NAME
+2003000000054,null,FM푸드,가공식품,5개입,냉동,null,270,null,5,개,True,MISSING_NAME
+2003000000061,null,FM농장,채소,300g,냉장,null,10,300,1,봉,True,MISSING_NAME
+2003000000078,null,FM농장,채소,1개,냉장,null,14,null,1,개,True,MISSING_NAME
+2003000000085,null,FM과수원,과일,750g,냉장,null,7,750,1,팩,True,MISSING_NAME
+2003000000092,null,FM농장,곡류,1kg,냉장,null,365,1000,1,봉,True,MISSING_NAME
+2003000000108,null,FM목장,유제품,200g,냉장,null,60,200,10,개,True,MISSING_NAME
