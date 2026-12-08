@@ -1,0 +1,836 @@
+{
+  "results": [
+    {
+      "barcode": "2001000000012",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 536,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000029",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 474,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000036",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 525,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000043",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 492,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000050",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 405,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000067",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 468,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000074",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 500,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000081",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 505,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000098",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 401,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000104",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 449,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000111",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 449,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000128",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 541,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000135",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 409,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000142",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 460,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000159",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 442,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000166",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 466,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000173",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 892,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000180",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 441,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000197",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 427,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000203",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 417,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000210",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 501,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000227",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 487,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000234",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 490,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000241",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 503,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000258",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 449,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000265",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 425,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000272",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 530,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000289",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 476,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000296",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 499,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000302",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 450,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000319",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 1088,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000326",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 348,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000333",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 518,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000340",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 534,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000357",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 509,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000364",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 437,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000371",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 421,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000388",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 545,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000395",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 989,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000401",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 451,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000418",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 344,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000425",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 490,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000432",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 444,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000449",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 488,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000456",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 482,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000463",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 449,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000470",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 431,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000487",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 482,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000494",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 416,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000500",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 383,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000517",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 548,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000524",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 596,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000531",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 929,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000548",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 434,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000555",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 508,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000562",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 615,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000579",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 478,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000586",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 483,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000593",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 464,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000609",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 431,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000616",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 547,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000623",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 944,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000630",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 968,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000647",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 415,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000654",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 482,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000661",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 481,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000678",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 492,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000685",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 459,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000692",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 493,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000708",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 402,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000715",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 460,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000722",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 507,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000739",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 427,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000746",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 513,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000753",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 503,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000760",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 512,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000777",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 1014,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000784",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 428,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000791",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 572,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2001000000807",
+      "testCase": "NORMAL",
+      "ok": true,
+      "problems": [],
+      "ms": 488,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000019",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 581,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000026",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 540,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000033",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 438,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000040",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 497,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000057",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 381,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000064",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 394,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000071",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 459,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000088",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 439,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000095",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 1015,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2002000000101",
+      "testCase": "MISSING_EXPIRY",
+      "ok": true,
+      "problems": [],
+      "ms": 415,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000016",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 595,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000023",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 526,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000030",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 507,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000047",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 486,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000054",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 557,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000061",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 585,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000078",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 492,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000085",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 461,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000092",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 406,
+      "engine": "ZXing"
+    },
+    {
+      "barcode": "2003000000108",
+      "testCase": "MISSING_NAME",
+      "ok": true,
+      "problems": [],
+      "ms": 391,
+      "engine": "ZXing"
+    }
+  ],
+  "sc": [
+    {
+      "name": "10초 미인식 → 번호 직접 입력",
+      "ok": true,
+      "detail": "10.2초 후 안내, 조회 결과 한우 등심 구이용"
+    },
+    {
+      "name": "이전 상품 값 재사용 금지",
+      "ok": true,
+      "detail": "품목명 칸 ''"
+    },
+    {
+      "name": "미등록 번호 → 전체 직접 입력",
+      "ok": true,
+      "detail": "2009000000018 / 등록되지 않은 바코드예요. 모든 칸을 직접 입력해 주세요."
+    },
+    {
+      "name": "체크디지트 오류 번호 거부",
+      "ok": true,
+      "detail": "13자리 바코드 번호가 올바르지 않아요. 다시 확인해 주세요."
+    },
+    {
+      "name": "카메라 권한 거부 → 번호 직접 입력",
+      "ok": true,
+      "detail": "카메라 권한이 없어요. 바코드 번호를 직접 입력해 주세요."
+    },
+    {
+      "name": "DB 로드 실패 → 전체 직접 입력",
+      "ok": true,
+      "detail": "2001000000012 / 상품 정보를 불러오지 못했어요. 모든 칸을 직접 입력해 주세요."
+    }
+  ]
+}
