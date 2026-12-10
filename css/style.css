@@ -170,3 +170,18 @@ button.alert-line:hover{border-color:currentColor}
 .rc-photo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--line,#eee)}
 .rc-photo.big{aspect-ratio:4/3}
 .app-ver{margin:18px 0 4px;text-align:center;color:var(--muted);font-size:.75rem}
+
+/* 구글 캘린더 알림 연동 (gcal.js) */
+#gcal-area h2{margin:6px 0 0}
+.gcal-box{display:flex;flex-direction:column;gap:8px}
+.gcal-box p{margin:0}
+.gcal-status{font-weight:600;color:var(--muted)}
+.gcal-status.on{color:var(--accent)}
+.gcal-status small{font-weight:400;color:var(--muted)}
+.gcal-btns{display:flex;flex-wrap:wrap;gap:8px}
+.gcal-btns .btn:disabled{opacity:.5;cursor:default}
+.gcal-adv summary{cursor:pointer;font-size:.86rem;color:var(--muted);margin-bottom:6px}
+.gcal-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gcal-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line);font-size:.9rem}
+.gcal-list li:first-child{border-top:0}
+.gcal-list small{color:var(--muted)}
