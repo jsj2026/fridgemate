@@ -215,6 +215,20 @@ with sync_playwright() as p:
     rec('UT-C-22', 'UT-C', '목록 탭 맨 아래 앱 버전 표시', '-', '목록 맨 아래에 "v버전 (날짜)", sw.js 저장소 이름과 같은 버전',
         f'표시="{ver}", sw.js 일치={sw_ok}', bool(ver) and ('v' + str(js_ver)) in ver and sw_ok)
 
+    # 12/10: 시연용 데이터 불러오기 (팀원 모두 같은 화면)
+    fresh([{'name': '아무거나', 'storage': '냉장', 'd': 3}])
+    page.evaluate("FM.store.addHistory({itemId:'x', name:'아무거나', action:'consume', quantity:1})")
+    soon_before = page.evaluate('FM.store.getSettings().soonDays')
+    page.click('#tabbar button[data-tab="settings"]'); page.click('#demo-load'); page.wait_for_selector('#sheet-area [data-act="ok"]')
+    shot(page, 'ut-c-23-demo-confirm')
+    page.locator('#sheet-area [data-act="ok"]').click(); page.wait_for_timeout(300)
+    got = page.evaluate("FM.store.getItems().map(i => i.name + ':' + FM.util.status(i.expiryDate, FM.store.getSettings().soonDays).key).sort().join(',')")
+    hist = page.evaluate('FM.store.getHistory().length'); tab = page.evaluate('FM.currentTab()')
+    exp = page.evaluate("FM.demo.SAMPLE.map(s => s.name + ':' + FM.util.status(FM.util.addDays(s.d), FM.store.getSettings().soonDays).key).sort().join(',')")
+    rec('UT-C-23', 'UT-C', '시연용 데이터 불러오기 (확인 후 교체)', '-', '확인 창 → 기존 재료·이력 지우고 시연 재료 7개, 설정 유지, 목록 탭으로 이동',
+        f'재료={got}, 이력 {hist}건, 탭={tab}, 임박 기준일 유지={page.evaluate("FM.store.getSettings().soonDays") == soon_before}',
+        got == exp and hist == 0 and tab == 'list' and '두부:today' in got)
+
     # 성능: 300건
     page.goto(URL); page.wait_for_load_state('networkidle')
     page.evaluate('''() => { FM.store.resetAll(); const names=['우유','계란','두부','대파','양파','당근','감자','만두'];
