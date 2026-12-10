@@ -32,6 +32,18 @@ window.FM = window.FM || {};
   let db = load();
 
   /* ---------- 내부: 읽기·쓰기 ---------- */
+  /** 설정값 검사 (DEF-B-02 수정, 12/10)
+   *  백업 파일·저장값 어디서 들어오든 임박 기준일은 1\~7일로만 둔다.
+   *  설정 화면(settings.js clampDays)과 같은 규칙: 범위 밖이면 가까운 끝값(99→7, 0→1), 숫자가 아니면 기본값 3.
+   *  다른 칸(구글 캘린더 설정 등)은 그대로 둔다. */
+  function cleanSettings(s) {
+    const out = Object.assign({}, DEFAULT_SETTINGS, s || {});
+    const d = parseInt(out.soonDays, 10);
+    out.soonDays = isNaN(d) ? DEFAULT_SETTINGS.soonDays : Math.min(7, Math.max(1, d));
+    out.notify = !!out.notify;
+    return out;
+  }
+
   function empty() {
     return { schemaVersion: SCHEMA_VERSION, items: [], history: [], settings: Object.assign({}, DEFAULT_SETTINGS), productCache: {} };
   }
@@ -45,7 +57,7 @@ window.FM = window.FM || {};
       data.isSample = !migrated;
       persist(data);
     }
-    data.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+    data.settings = cleanSettings(data.settings);
     data.history = data.history || [];
     data.productCache = data.productCache || {};
     return data;
@@ -215,7 +227,7 @@ window.FM = window.FM || {};
     /* --- 설정 (DAT-008) --- */
     getSettings: function () { return copy(db.settings); },
     saveSettings: function (patch) {
-      Object.assign(db.settings, patch);
+      db.settings = cleanSettings(Object.assign({}, db.settings, patch));
       persist();
       FM.emit('settings:changed', copy(db.settings));
       return copy(db.settings);
@@ -262,7 +274,7 @@ window.FM = window.FM || {};
         db.history.forEach(function (h) { hids[h.historyId] = true; });
         (data.history || []).forEach(function (h) { if (!hids[h.historyId]) db.history.push(copy(h)); });
       }
-      if (data.settings) db.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+      if (data.settings) db.settings = cleanSettings(data.settings);   // DEF-B-02: 범위 밖 값은 기본값으로
       db.isSample = false;
       changed();
       FM.emit('settings:changed', copy(db.settings));
