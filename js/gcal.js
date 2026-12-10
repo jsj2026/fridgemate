@@ -12,7 +12,13 @@
  *   4) 구글 설정이 없어도 쓸 수 있게: 품목별 "캘린더에 추가" 링크, .ics 파일 내려받기
  *
  * 서버 없이 브라우저에서만 동작 (R1 원칙 유지). 액세스 토큰은 메모리에만 두고 저장하지 않는다.
- * 사용하는 설정 칸: gcalClientId(OAuth 클라이언트 ID), gcalLinked(연결 여부), gcalLastSync(마지막 동기화 시각)
+ * 사용하는 설정 칸: gcalClientId(OAuth 클라이언트 ID), gcalLinked(연결 여부), gcalLastSync(마지막 동기화 시각),
+ *                  gcalEmail(연결한 계정), gcalDemo(시연 모드 여부), gcalDemoEvents(시연용 가상 캘린더 일정)
+ *
+ * 시연 모드 (클라이언트 ID가 없을 때 기본)
+ *   실제 구글 로그인 없이 가상으로 연결하고, 일정은 앱 안의 가상 캘린더에 만든다.
+ *   알림 시각이 된(=임박) 일정은 화면 위에 휴대폰 알림처럼 "가상 캘린더 알림" 배너로 보여 준다.
+ *   동기화 계산(plan)은 실제 모드와 같은 코드를 쓰고, API 호출만 가상 캘린더로 바꾼다.
  * 구글 클라우드 설정 방법: docs/design/google-calendar-integration.md
  * ========================================================================= */
 (function (FM) {
@@ -41,7 +47,11 @@
 
   function settings() { return FM.store.getSettings() || {}; }
   function clientId() { return (settings().gcalClientId || DEFAULT_CLIENT_ID || '').trim(); }
-  function tokenValid() { return !!(token && Date.now() < token.expiresAt - 60000); }
+  function isDemo() { return !!settings().gcalDemo; }
+  function tokenValid() {
+    if (isDemo()) return !!settings().gcalLinked;
+    return !!(token && Date.now() < token.expiresAt - 60000);
+  }
 
   /* ---------- 일정 내용 만들기 (순수 함수, 시험하기 쉽게 공개) ---------- */
   function nextDay(ymd) {
@@ -135,7 +145,9 @@
       return new Promise(function (resolve, reject) {
         if (!tokenClient || tokenClientId !== id) {
           tokenClientId = id;
-          tokenClient = google.accounts.oauth2.initTokenClient({ client_id: id, scope: SCOPE, callback: function () {} });
+          const hint = settings().gcalEmail;
+          tokenClient = google.accounts.oauth2.initTokenClient(Object.assign(
+            { client_id: id, scope: SCOPE, callback: function () {} }, hint ? { login_hint: hint } : {}));
         }
         tokenClient.callback = function (resp) {
           if (resp.error) { reject(new Error('구글 로그인 실패: ' + resp.error)); return; }
@@ -156,7 +168,37 @@
   }
 
   /* ---------- 캘린더 API ---------- */
+  /* 시연 모드: 구글 캘린더 대신 앱 안의 가상 캘린더 (설정 gcalDemoEvents 에 저장)
+     동기화 한 번 동안은 demoBuf 에서 바꾸고, 끝나면 flushDemo()로 한 번에 저장 */
+  let demoBuf = null;
+  function fakeApi(method, url, body) {
+    if (!demoBuf) demoBuf = (settings().gcalDemoEvents || []).slice();
+    const evs = demoBuf;
+    const id = decodeURIComponent((url.split('/events')[1] || '').replace(/^\//, '').split('?')[0]);
+    let out = null;
+    const copy = function (o) { return JSON.parse(JSON.stringify(o)); };
+    if (method === 'GET') {
+      out = { items: copy(evs) };
+    } else if (method === 'POST') {
+      out = Object.assign({ id: 'demo-' + FM.util.uuid().slice(0, 8), status: 'confirmed' }, copy(body));
+      evs.push(out);
+    } else if (method === 'PATCH') {
+      const i = evs.findIndex(function (e) { return e.id === id; });
+      if (i >= 0) { evs[i] = Object.assign({}, evs[i], copy(body)); out = evs[i]; }
+    } else if (method === 'DELETE') {
+      const i = evs.findIndex(function (e) { return e.id === id; });
+      if (i >= 0) evs.splice(i, 1);
+    }
+    return new Promise(function (r) { setTimeout(function () { r(out ? copy(out) : null); }, 120); });   // 네트워크 느낌
+  }
+  function flushDemo() {
+    if (!demoBuf) return;
+    const e = demoBuf; demoBuf = null;
+    return e;
+  }
+
   function api(method, url, body) {
+    if (isDemo()) return fakeApi(method, url, body);
     return fetch(url, {
       method: method,
       headers: Object.assign({ Authorization: 'Bearer ' + token.value }, body ? { 'Content-Type': 'application/json' } : {}),
@@ -205,9 +247,14 @@
       message = n ? '추가 ' + ops.create.length + ' · 수정 ' + ops.update.length + ' · 삭제 ' + ops.remove.length + '건 반영했어요.'
                   : '캘린더가 이미 최신이에요.';
       lastSoonDays = st.soonDays;
-      FM.store.saveSettings({ gcalLastSync: new Date().toISOString() });   // 화면 다시 그려짐
+      const patch = { gcalLastSync: new Date().toISOString() };
+      if (isDemo()) patch.gcalDemoEvents = flushDemo() || settings().gcalDemoEvents || [];
+      FM.store.saveSettings(patch);   // 화면 다시 그려짐
+      // 시연 모드: 새로 만든 일정 중 알림 시각이 이미 된 것(임박)은 가상 알림으로 바로 보여 줌
+      if (isDemo()) demoAlerts(ops.create, 1500);
       if (pending) scheduleSync();
     }).catch(function (e) {
+      demoBuf = null;
       busy = false; pending = true;
       message = e.message || String(e);
       render();
@@ -220,12 +267,51 @@
   }
 
   /* ---------- 연결·해제 (버튼) ---------- */
-  function connect() {
-    message = '';
-    signIn('consent').then(function () {
-      FM.store.saveSettings({ gcalLinked: true });
-      return sync();
-    }).catch(function (e) { message = e.message; render(); });
+  function connect() { openLogin(); }
+
+  /* 로그인 입력창: 구글 계정(이메일) 입력 → 실제 모드는 구글 로그인 창, 시연 모드는 가상 연결 */
+  function openLogin() {
+    const st = settings();
+    const id = clientId();
+    const sheet = FM.util.openSheet(
+      '<div class="gcal-login">' +
+        '<div class="gcal-login-head"><span class="gcal-logo" aria-hidden="true">📅</span>' +
+          '<div><h3>구글 캘린더 연결</h3><small>FridgeMate 임박 알림을 내 캘린더로 받아요</small></div></div>' +
+        '<label class="field"><span>구글 계정 (이메일)</span>' +
+          '<input class="input" id="gcal-email" type="email" autocomplete="email" placeholder="example@gmail.com" value="' + esc(st.gcalEmail || '') + '"></label>' +
+        '<label class="gcal-mode"><input type="checkbox" id="gcal-demo"' + (id ? '' : ' checked disabled') + '> ' +
+          '<b>시연 모드</b> <small>실제 구글 로그인 없이 가상으로 연결하고, 앱 안의 가상 캘린더로 알림을 보여 줘요.</small></label>' +
+        (id ? '' : '<p class="setting-help">OAuth 클라이언트 ID가 아직 없어서 시연 모드로만 연결돼요. (실제 연동: docs/design/google-calendar-integration.md)</p>') +
+        '<p class="setting-help">허용할 권한: 캘린더 일정 보기·만들기·수정·삭제 (FridgeMate가 만든 일정만 관리)</p>' +
+        '<p class="setting-warn" id="gcal-login-err" hidden></p>' +
+        '<div class="row"><button type="button" class="btn" id="gcal-cancel">취소</button>' +
+        '<button type="button" class="btn primary" id="gcal-login">연결하기</button></div>' +
+      '</div>');
+    const email = sheet.querySelector('#gcal-email');
+    const err = sheet.querySelector('#gcal-login-err');
+    setTimeout(function () { email.focus(); }, 50);
+    sheet.querySelector('#gcal-cancel').addEventListener('click', FM.util.closeSheet);
+    sheet.querySelector('#gcal-login').addEventListener('click', function () {
+      const v = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = '구글 계정 이메일을 정확히 입력해 주세요.'; err.hidden = false; email.focus(); return; }
+      const demo = sheet.querySelector('#gcal-demo').checked;
+      const btn = this;
+      btn.disabled = true; btn.textContent = demo ? '연결 중…' : '구글 로그인 창 여는 중…';
+      FM.store.saveSettings({ gcalEmail: v, gcalDemo: demo });
+      const login = demo
+        ? new Promise(function (r) { setTimeout(r, 1200); })      // 가상 로그인
+        : signIn('consent');
+      login.then(function () {
+        FM.util.closeSheet();
+        message = '';
+        FM.store.saveSettings({ gcalLinked: true });
+        FM.util.toast(v + ' 계정에 연결했어요' + (demo ? ' (시연)' : ''));
+        return sync();
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = '연결하기';
+        err.textContent = e.message; err.hidden = false;
+      });
+    });
   }
 
   function syncNow() {
@@ -247,10 +333,98 @@
       if (token && window.google && google.accounts && google.accounts.oauth2) google.accounts.oauth2.revoke(token.value, function () {});
       token = null; pending = false;
       message = alsoDelete ? '연결을 해제하고 일정 ' + n + '개를 지웠어요.' : '연결을 해제했어요. 이미 만든 일정은 캘린더에 남아 있어요.';
-      FM.store.saveSettings({ gcalLinked: false });
+      const patch = { gcalLinked: false };
+      if (isDemo() && alsoDelete) { demoBuf = null; patch.gcalDemoEvents = []; }
+      FM.store.saveSettings(patch);
     };
     if (!alsoDelete) { done(0); return; }
     (tokenValid() ? Promise.resolve() : signIn('')).then(removeAllEvents).then(done)
+      .catch(function (e) { message = e.message; render(); });
+  }
+
+  /* ---------- 시연 모드: 가상 캘린더 알림 배너 ---------- */
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  function dateLabel(ymd) {
+    const d = new Date(ymd + 'T00:00:00');
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WEEK[d.getDay()] + ')';
+  }
+  // 알림 시각이 이미 됐는지 (종일 일정: 당일 0시 - minutes)
+  function reminderDue(ev, now) {
+    const start = new Date(ev.start.date + 'T00:00:00').getTime();
+    if (ev.start.date < FM.util.today()) return false;
+    return ((ev.reminders || {}).overrides || []).some(function (r) { return start - r.minutes * 60000 <= now; });
+  }
+  function reminderTimes(ev) {
+    const start = new Date(ev.start.date + 'T00:00:00').getTime();
+    return ((ev.reminders || {}).overrides || []).map(function (r) {
+      const d = new Date(start - r.minutes * 60000);
+      return dateLabel(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')) +
+        ' ' + (d.getHours() < 12 ? '오전 ' : '오후 ') + ((d.getHours() % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0');
+    });
+  }
+
+  let bannerQueue = [];
+  let bannerBusy = false;
+  function demoAlerts(events, delay) {
+    const now = Date.now();
+    const due = events.filter(function (e) { return reminderDue(e, now); })
+      .sort(function (a, b) { return a.start.date.localeCompare(b.start.date); });
+    if (!due.length) return 0;
+    bannerQueue = bannerQueue.concat(due);
+    setTimeout(nextBanner, delay || 0);
+    return due.length;
+  }
+  function nextBanner() {
+    if (bannerBusy || !bannerQueue.length) return;
+    bannerBusy = true;
+    const ev = bannerQueue.shift();
+    const dd = FM.util.dday(ev.start.date);
+    const when = dd === 0 ? '오늘까지' : dd === 1 ? '내일까지' : dd + '일 남음';
+    const el = document.createElement('div');
+    el.className = 'gcal-banner';
+    el.setAttribute('role', 'alert');
+    el.innerHTML =
+      '<div class="gcal-banner-top"><span class="gcal-banner-app">📅 Google 캘린더</span><span>지금 · 시연</span></div>' +
+      '<b>' + esc(ev.summary) + '</b>' +
+      '<div>' + esc(dateLabel(ev.start.date)) + ' 종일 · ' + esc(when) + '</div>' +
+      '<small>FridgeMate 임박 알림 · 눌러서 목록 보기</small>';
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('show'); });
+    let closed = false;
+    const close = function () {
+      if (closed) return; closed = true;
+      el.classList.remove('show');
+      setTimeout(function () { el.remove(); bannerBusy = false; nextBanner(); }, 350);
+    };
+    el.addEventListener('click', function () { close(); FM.showTab('list'); });
+    setTimeout(close, 4500);
+  }
+
+  function sendDemoAlerts() {
+    const n = demoAlerts((settings().gcalDemoEvents || []), 0);
+    if (!n) FM.util.toast('지금 알림 시각이 된 일정이 없어요.');
+  }
+
+  /* 가상 캘린더(또는 실제 캘린더) 일정 보기 */
+  function openCalendar() {
+    const show = function (evs) {
+      evs = evs.filter(function (e) { return e.start && e.start.date; })
+        .sort(function (a, b) { return a.start.date.localeCompare(b.start.date); });
+      const rows = evs.length ? evs.map(function (e) {
+        const dd = FM.util.dday(e.start.date);
+        return '<li class="' + (reminderDue(e, Date.now()) ? 'due' : '') + '"><div class="gcal-cal-date">' + esc(dateLabel(e.start.date)) +
+          '<small>' + (dd < 0 ? '지남' : dd === 0 ? '오늘' : 'D-' + dd) + '</small></div>' +
+          '<div><b>' + esc(e.summary) + '</b><small>🔔 ' + esc(reminderTimes(e).join(' · ')) + '</small></div></li>';
+      }).join('') : '<li><div>일정이 없어요.</div></li>';
+      FM.util.openSheet(
+        '<h3>📅 ' + esc(settings().gcalEmail || '내 캘린더') + (isDemo() ? ' <small class="gcal-tag">시연</small>' : '') + '</h3>' +
+        '<p class="setting-help">FridgeMate가 만든 일정 ' + evs.length + '개 · 🔔 알림 시각</p>' +
+        '<ul class="gcal-cal">' + rows + '</ul>' +
+        '<button type="button" class="btn block" id="gcal-cal-close">닫기</button>');
+      document.getElementById('gcal-cal-close').addEventListener('click', FM.util.closeSheet);
+    };
+    if (isDemo()) { show(settings().gcalDemoEvents || []); return; }
+    (tokenValid() ? Promise.resolve() : signIn('')).then(listOurEvents).then(show)
       .catch(function (e) { message = e.message; render(); });
   }
 
@@ -313,10 +487,12 @@
     const days = st.soonDays || 3;
 
     let status;
+    const who = st.gcalEmail ? st.gcalEmail + ' · ' : '';
     if (!linked) status = '연결 안 됨';
+    else if (isDemo()) status = who + '연결됨 (시연 모드) · 바뀌면 자동으로 반영돼요';
     else if (busy) status = '동기화 중…';
-    else if (live) status = '연결됨 · 바뀌면 자동으로 캘린더에 반영돼요';
-    else status = '연결됨 · 앱을 다시 열었으면 [지금 동기화]를 눌러 주세요';
+    else if (live) status = who + '연결됨 · 바뀌면 자동으로 캘린더에 반영돼요';
+    else status = who + '연결됨 · 앱을 다시 열었으면 [지금 동기화]를 눌러 주세요';
 
     const urgent = FM.store.getItems().filter(function (i) {
       const k = FM.util.status(i.expiryDate).key;
@@ -334,12 +510,14 @@
         '<div class="gcal-btns">' +
           (linked
             ? '<button type="button" class="btn primary" id="gcal-sync"' + (busy ? ' disabled' : '') + '>지금 동기화</button>' +
+              '<button type="button" class="btn" id="gcal-cal">캘린더 보기</button>' +
+              (isDemo() ? '<button type="button" class="btn" id="gcal-demo-alert">🔔 가상 알림 보내기</button>' : '') +
               '<button type="button" class="btn" id="gcal-off">연결 해제</button>' +
               '<button type="button" class="btn" id="gcal-off-del">해제 + 일정 삭제</button>'
-            : '<button type="button" class="btn primary" id="gcal-on"' + (id ? '' : ' disabled') + '>구글 계정 연결</button>') +
+            : '<button type="button" class="btn primary" id="gcal-on">구글 계정 연결</button>') +
         '</div>' +
         (DEFAULT_CLIENT_ID ? '' :
-          '<details class="gcal-adv"' + (id ? '' : ' open') + '><summary>OAuth 클라이언트 ID ' + (id ? '(입력됨)' : '(먼저 입력)') + '</summary>' +
+          '<details class="gcal-adv"><summary>실제 연동 설정 · OAuth 클라이언트 ID ' + (id ? '(입력됨)' : '(없음 → 시연 모드)') + '</summary>' +
             '<input class="input" id="gcal-client" placeholder="xxxx.apps.googleusercontent.com" value="' + esc(st.gcalClientId || '') + '">' +
             '<p class="setting-help">구글 클라우드 콘솔에서 만든 "웹 애플리케이션" 클라이언트 ID예요. 만드는 방법은 docs/design/google-calendar-integration.md 를 보세요.</p>' +
           '</details>') +
@@ -362,6 +540,8 @@
     const on = function (sel, fn) { const el = document.getElementById(sel); if (el) el.addEventListener('click', fn); };
     on('gcal-on', connect);
     on('gcal-sync', syncNow);
+    on('gcal-cal', openCalendar);
+    on('gcal-demo-alert', sendDemoAlerts);
     on('gcal-off', function () { disconnect(false); });
     on('gcal-off-del', function () { disconnect(true); });
     on('gcal-ics', downloadIcs);
@@ -385,5 +565,6 @@
 
   FM.register('gcal', { init: init, render: render });
   // 시험용 (순수 함수)
-  FM.gcal = { eventFor: eventFor, reminders: reminders, plan: plan, icsText: icsText, templateLink: templateLink };
+  FM.gcal = { eventFor: eventFor, reminders: reminders, plan: plan, icsText: icsText, templateLink: templateLink,
+    demoAlerts: sendDemoAlerts };
 })(window.FM);

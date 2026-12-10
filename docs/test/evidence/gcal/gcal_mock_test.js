@@ -1,4 +1,5 @@
-const { chromium } = require('playwright') // NODE_PATH=$(npm root -g) node gcal_mock_test.js (앱을 localhost:8765 로 띄운 뒤);
+// 실행: 앱을 localhost:8765 로 띄운 뒤  NODE_PATH=$(npm root -g) node gcal_mock_test.js
+const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const ctx = await browser.newContext({ viewport: { width: 420, height: 1600 }, acceptDownloads: true });
@@ -22,16 +23,20 @@ const { chromium } = require('playwright') // NODE_PATH=$(npm root -g) node gcal
   });
   await page.goto('http://localhost:8765/index.html');
   await page.evaluate(() => FM.showTab('settings'));
-  await page.screenshot({ path: '1_before.png', fullPage: true });
+  await page.screenshot({ path: '/tmp/gtest/1_before.png', fullPage: true });
+  await page.click('.gcal-adv summary');
   await page.fill('#gcal-client', 'test-id.apps.googleusercontent.com'); await page.dispatchEvent('#gcal-client', 'change');
-  await page.click('#gcal-on');
+  await page.click('#gcal-on');                       // 로그인 입력창
+  await page.fill('#gcal-email', 'tester@gmail.com');
+  await page.uncheck('#gcal-demo');                   // 실제 모드 (구글 API는 위에서 가짜로 대체)
+  await page.click('#gcal-login');
   await page.waitForFunction(() => document.querySelector('.gcal-msg') && /반영/.test(document.querySelector('.gcal-msg').textContent));
   const items = await page.evaluate(() => FM.store.getItems());
   const today = await page.evaluate(() => FM.util.today());
   const expect = items.filter(i => i.expiryDate >= today).length;
-  console.log('items', items.length, 'future', expect, 'events', Object.keys(cal).length, 'scope', await page.evaluate(()=>window.__cfg.scope));
+  console.log('items', items.length, 'future', expect, 'events', Object.keys(cal).length, 'scope', await page.evaluate(()=>window.__cfg.scope), 'hint', await page.evaluate(()=>window.__cfg.login_hint));
   const ev = Object.values(cal)[0]; console.log(JSON.stringify(ev));
-  await page.screenshot({ path: '2_connected.png', fullPage: true });
+  await page.screenshot({ path: '/tmp/gtest/2_connected.png', fullPage: true });
   // sync again -> no ops
   log.length = 0; await page.click('#gcal-sync'); await page.waitForTimeout(500);
   console.log('resync log', log, await page.textContent('.gcal-msg'));

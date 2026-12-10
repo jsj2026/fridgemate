@@ -185,3 +185,27 @@ button.alert-line:hover{border-color:currentColor}
 .gcal-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line);font-size:.9rem}
 .gcal-list li:first-child{border-top:0}
 .gcal-list small{color:var(--muted)}
+.gcal-login{display:flex;flex-direction:column;gap:12px}
+.gcal-login-head{display:flex;gap:12px;align-items:center}
+.gcal-login-head small{color:var(--muted)}
+.gcal-logo{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:1.4rem}
+.gcal-login .field span{font-size:.82rem;color:var(--muted);font-weight:500}
+.gcal-login p{margin:0}
+.gcal-mode{display:block;font-size:.9rem;line-height:1.5}
+.gcal-mode small{display:block;color:var(--muted);margin-left:24px}
+.gcal-tag{font-size:.7rem;background:var(--soon-bg);color:var(--soon);padding:2px 8px;border-radius:999px;vertical-align:middle}
+.gcal-cal{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:55vh}
+.gcal-cal li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:10px 12px;border-top:1px solid var(--line);font-size:.88rem}
+.gcal-cal li:first-child{border-top:0}
+.gcal-cal li.due{background:var(--soon-bg)}
+.gcal-cal small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+.gcal-cal-date{font-weight:600}
+.gcal-banner{position:fixed;left:50%;top:10px;width:min(420px,calc(100vw - 20px));transform:translate(-50%,-140%);
+  background:rgba(255,255,255,.97);color:#202124;border-radius:18px;padding:12px 14px;z-index:50;cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:2px;font-size:.88rem;
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.gcal-banner.show{transform:translate(-50%,0)}
+.gcal-banner b{font-size:.98rem}
+.gcal-banner small{color:#5f6368;font-size:.76rem}
+.gcal-banner-top{display:flex;justify-content:space-between;color:#5f6368;font-size:.76rem;margin-bottom:2px}
+.gcal-banner-app{font-weight:600;color:#1a73e8}
