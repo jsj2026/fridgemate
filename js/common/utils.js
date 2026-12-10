@@ -32,6 +32,13 @@ window.FM = window.FM || {};
   FM._modules = FM._modules || {};
   FM.register = function (name, mod) { FM._modules[name] = mod; };
 
+  /* 앱 버전 (12/10, 목록 탭 맨 아래에 표시). 기능이 바뀌면 여기와 sw.js의 CACHE 이름을 함께 올린다.
+   *  1.0.0  11/29  MOD-B·C 통합 (PR #39)
+   *  1.1.0  12/02  바코드 등록 (PR #44) · 1.1.1 12/06 일부 사용 후 다시 넣기 (PR #46)
+   *  1.2.0  12/06  레시피 42개·품목 사전 204개·오프라인 실행 (PR #48)
+   *  1.3.0  12/10  단위(g·ml) 선택, 소비기한 직접 입력 버튼, 레시피 유튜브 영상·완성 사진 칸, 버전 표시 */
+  FM.VERSION = { number: '1.3.0', date: '2026-12-10', release: 'R1' };
+
   /* ---------- 날짜 ---------- */
   function pad(n) { return String(n).padStart(2, '0'); }
   function toYMD(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }

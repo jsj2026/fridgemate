@@ -12,7 +12,7 @@
  * 파일을 추가·삭제하면 APP_FILES를 고치고 CACHE 이름의 버전을 올려 주세요.
  * 데이터(식재료)는 여기서 다루지 않는다. 데이터는 공통 저장소(localStorage)에만 있다.
  * ========================================================================= */
-const CACHE = 'fridgemate-v1';
+const CACHE = 'fridgemate-v1.3.0';   // FM.VERSION(js/common/utils.js)과 같이 올림
 
 const APP_FILES = [
   './',

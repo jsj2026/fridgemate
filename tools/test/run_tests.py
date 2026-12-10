@@ -151,6 +151,27 @@ with sync_playwright() as p:
     t = page.locator('#recipe-area').inner_text()
     rec('UT-C-14', G, '추천 결과 없음 안내 (기한 지난 재료 제외)', 'FUN-040', '"추천할 레시피가 없어요" 안내',
         '안내 표시' if '추천할 레시피가 없어요' in t else t[:60], '추천할 레시피가 없어요' in t)
+    # 12/10: 유튜브 영상 링크
+    fresh([{'name': '계란', 'd': 1, 'storage': '냉장'}, {'name': '대파', 'd': 9, 'storage': '냉장'}])
+    page.click('#tabbar button[data-tab="recipe"]')
+    page.locator('#recipe-area button[data-idx]').first.click(); page.wait_for_selector('.rc-video')
+    a_ = page.evaluate("(() => { const a = document.querySelector('.rc-video'); const n = document.querySelector('.rc-detail h3').innerText.replace(/^\\S+\\s/, ''); return {href: a.href, target: a.target, rel: a.rel, name: n}; })()")
+    from urllib.parse import urlparse, parse_qs
+    q = parse_qs(urlparse(a_['href']).query).get('search_query', [''])[0]
+    shot(page, 'ut-c-20-youtube')
+    page.locator('#sheet-area [data-act="close"]').first.click()
+    rec('UT-C-20', 'UT-C', '레시피 상세 → 유튜브 요리 영상 검색 링크', 'FUN-039 (보완)', '요리 이름으로 유튜브 검색, 새 탭(noopener)으로 열림',
+        f'검색어="{q}", 새 탭={a_["target"]}, rel={a_["rel"]}',
+        urlparse(a_['href']).netloc == 'www.youtube.com' and q == a_['name'] + ' 레시피' and a_['target'] == '_blank' and 'noopener' in a_['rel'])
+    # 12/10: 완성 사진 칸 (사진이 있으면 표시, 못 불러오면 숨김)
+    page.evaluate("() => { const r = window.FM_RECIPES; r.forEach(x => delete x.image); r.find(x => x.name === '계란말이').image = 'icons/icon-512.png'; r.find(x => x.name === '대파 계란국' || x.name === '계란국')  ; r.find(x => x.ingredients.some(i => i.name === '대파') && x.name !== '계란말이').image = 'images/recipes/없는파일.jpg'; FM.emit('items:changed'); }")
+    page.click('#tabbar button[data-tab="list"]'); page.click('#tabbar button[data-tab="recipe"]'); page.wait_for_timeout(600)
+    imgs = page.evaluate("[...document.querySelectorAll('#recipe-area .rc-photo')].map(i => ({alt: i.alt, shown: i.style.display !== 'none' && i.naturalWidth > 0}))")
+    shot(page, 'ut-c-21-photo')
+    ok = any(x['shown'] and '계란말이' in x['alt'] for x in imgs) and any((not x['shown']) and '계란말이' not in x['alt'] for x in imgs)
+    rec('UT-C-21', 'UT-C', '레시피 완성 사진 칸', 'FUN-039 (보완)', '사진 있는 레시피는 표시, 사진 파일이 없으면 칸을 숨기고 이모지만',
+        ', '.join(f"{x['alt']}={'표시' if x['shown'] else '숨김'}" for x in imgs), ok)
+    page.reload(); page.wait_for_load_state('networkidle')
 
     # 12/6 추가: 레시피 재료 다른 이름 맞추기, 보기 필터, 데이터 기준
     fresh([{'name': '한우 등심 구이용', 'storage': '냉장', 'd': 1}, {'name': '소 양지 국거리', 'storage': '냉장', 'd': 5},
@@ -185,6 +206,14 @@ with sync_playwright() as p:
         '품목 200개 이상·이름 중복 없음, 레시피 재료 이름이 모두 품목 사전에 있음',
         f"품목 {data['foods']}개(중복 {data['foods'] - data['foodsUnique']}), 레시피 {data['recipes']}개, 사전에 없는 재료 {len(data['bad'])}개 {data['bad'][:5]}",
         data['foods'] >= 200 and data['foods'] == data['foodsUnique'] and data['recipes'] == data['recipesUnique'] and not data['bad'])
+
+    # 12/10: 앱 버전 표시
+    page.click('#tabbar button[data-tab="list"]')
+    ver = page.inner_text('#list-area .app-ver') if page.locator('#list-area .app-ver').count() else ''
+    js_ver = page.evaluate('FM.VERSION && FM.VERSION.number')
+    sw_ok = page.evaluate("fetch('sw.js').then(r => r.text()).then(t => t.indexOf('fridgemate-v' + FM.VERSION.number) >= 0)")
+    rec('UT-C-22', 'UT-C', '목록 탭 맨 아래 앱 버전 표시', '-', '목록 맨 아래에 "v버전 (날짜)", sw.js 저장소 이름과 같은 버전',
+        f'표시="{ver}", sw.js 일치={sw_ok}', bool(ver) and ('v' + str(js_ver)) in ver and sw_ok)
 
     # 성능: 300건
     page.goto(URL); page.wait_for_load_state('networkidle')
@@ -260,11 +289,19 @@ with sync_playwright() as p:
     info = page.inner_text('#reg-barcode-info')
     rec('IT-AC-008', G, '식품명 누락 상품 → 품목명 칸 강조', 'FUN-010', '품목명 빨간 칸 안내, 이전 값 재사용 안 함',
         info.replace('\n', ' '), '품목명' in info and page.input_value('#reg-name') == '')
-    # OCR 버튼
-    page.click('#reg-ocr'); page.wait_for_timeout(300)
-    toast = page.inner_text('#toast')
-    rec('IT-AC-009', G, '소비기한 촬영(OCR) 버튼 → 준비 중 안내', 'FUN-017 (R2 이월)', '오류 없이 "준비 중" 안내',
-        toast, '준비 중' in toast, 'OCR은 R2로 이월 (PO 결정, 위험 S-01)')
+    # 소비기한 직접 입력 버튼 (12/10: OCR R2 이월로 버튼 역할 변경)
+    btn = page.inner_text('#reg-ocr')
+    page.click('#reg-ocr'); page.wait_for_timeout(200)
+    focused = page.evaluate("document.activeElement && document.activeElement.id")
+    rec('IT-AC-009', G, '"소비기한 직접 입력" 버튼 → 날짜 칸으로 이동', 'FUN-013, FUN-017(R2 이월, CR-04)', '버튼 이름 "소비기한 직접 입력", 누르면 소비기한 칸 선택',
+        f'버튼="{btn.strip()}", 선택된 칸={focused}', '직접 입력' in btn and focused == 'reg-date', '촬영 인식(OCR)은 R2')
+    # 바코드 상품 단위(봉 등)가 단위 목록에 그대로 표시
+    page.click('#reg-barcode'); page.wait_for_selector('#bc-code')
+    page.fill('#bc-code', '2001000000012'); page.click('#bc-manual button[type=submit]')
+    page.wait_for_selector('#reg-barcode-info:not([hidden])')
+    u = page.input_value('#reg-unit'); exp_u = page.evaluate("fetch('data/demo-products.json').then(r=>r.json()).then(d=>d.products.find(p=>p.barcode==='2001000000012').unit)")
+    rec('IT-AC-010', G, '바코드 상품 단위를 단위 목록에 그대로 표시', 'FUN-008, DAT-013', '가상 DB의 단위와 같은 값 선택',
+        f'DB 단위={exp_u}, 화면 단위={u}', u == exp_u)
 
     # ================= LITE-06 통합 Step-3 (MOD-A + B + C) =================
     G = 'IT-ABC'
@@ -316,6 +353,23 @@ with sync_playwright() as p:
     hist = page.evaluate('''() => FM.store.getHistory().map(h => h.name + ':' + h.type)''')
     rec('IT-ABC-008', G, '처리 이력 종류 기록 (소비/폐기 구분)', 'FUN-028, DAT-005, ICD 이력 형식', '우유=소비, 두부·요거트=폐기',
         ', '.join(hist), '두부:폐기' in hist and '요거트:폐기' in hist and '우유:소비' in hist, '12/6 추가: 처음 시험은 이력 개수만 확인해 결함을 놓침')
+    # 12/10: 무게 단위(g) 등록 → 일부 소비
+    page.click('#tabbar button[data-tab="register"]')
+    page.fill('#reg-name', '돼지고기'); page.select_option('#reg-unit', 'g')
+    lab = page.inner_text('#reg-qty-label'); cleared = page.input_value('#reg-qty')
+    page.fill('#reg-qty', '500'); page.fill('#reg-date', page.evaluate('FM.util.addDays(2)'))
+    page.click('#reg-form button[type=submit]'); page.wait_for_timeout(300)
+    row = page.locator('#list-body .item', has_text='돼지고기').inner_text().replace(chr(10), ' ')
+    page.locator('#list-body .item', has_text='돼지고기').click(); page.wait_for_selector('[data-proc]')
+    page.locator('[data-act="pick"][data-action="consume"]').click(); page.fill('[data-amount]', '150')
+    shot(page, 'it-abc-09-grams')
+    page.locator('[data-act="doProcess"]').click(); page.wait_for_timeout(300)
+    if page.locator('#sheet-area [data-act="close"]').count(): page.locator('#sheet-area [data-act="close"]').first.click(); page.wait_for_timeout(200)
+    it = page.evaluate("FM.store.getItems().find(i => i.name === '돼지고기')")
+    rec('IT-ABC-009', G, '무게 단위(g)로 등록 → 일부 소비 (150g 사용)', 'FUN-013, FUN-029, DAT-001', '"양 (무게, g)" 표시, 기본값 1 지움, 500g → 350g',
+        f'이름표="{lab}", 기본값="{cleared}", 목록: {row[:40]} → 소비 후 {it and it["quantity"]}{it and it["unit"]}',
+        lab.startswith('양') and cleared == '' and it and float(it['quantity']) == 350 and it['unit'] == 'g')
+
     # 임박 기준 설정 변경
     page.click('#tabbar button[data-tab="settings"]')
     page.select_option('#soon-days', '1'); page.wait_for_timeout(200)

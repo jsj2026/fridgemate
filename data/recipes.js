@@ -5,6 +5,7 @@
  *   name: '요리 이름', emoji: '🍲', servings: '2인분', time: '20분', level: '쉬움' | '보통',
  *   ingredients: [ { name: '두부', amount: '1모 (300g)' }, ... ],  // 냉장고 재료 — 추천할 때 보유 식재료와 비교
  *                                                               // name은 data/foods.js 품목명과 같게 써 주세요
+ *   image: 'images/recipes/파일명.jpg' (선택) — 완성 사진. 파일이 없으면 이모지만 보임 (12/10)
  *                                                               // alias: 다른 이름으로 등록된 재료도 같은 재료로 보기 (예: '한우 등심 구이용' → alias '등심')
  *   seasonings:  [ { name: '간장', amount: '3큰술' }, ... ],      // 양념·기본 재료 — 집에 있다고 보고 비교하지 않음
  *   steps: [ '1단계 설명', '2단계 설명', ... ],                    // 요리 순서
@@ -39,7 +40,7 @@ window.FM_RECIPES = [
     source: 'FridgeMate 팀 작성 (일반 가정식)'
   },
   {
-    name: '계란말이', emoji: '🥚', servings: '2인분', time: '15분', level: '보통',
+    name: '계란말이', image: 'images/recipes/gyeranmari.jpg', emoji: '🥚', servings: '2인분', time: '15분', level: '보통',
     ingredients: [
       { name: '계란', amount: '4개' },
       { name: '대파', amount: '10cm' },
@@ -60,7 +61,7 @@ window.FM_RECIPES = [
     source: 'FridgeMate 팀 작성 (일반 가정식)'
   },
   {
-    name: '김치볶음밥', emoji: '🍳', servings: '2인분', time: '15분', level: '쉬움',
+    name: '김치볶음밥', image: 'images/recipes/kimchi-bokkeumbap.jpg', emoji: '🍳', servings: '2인분', time: '15분', level: '쉬움',
     ingredients: [
       { name: '김치', amount: '1컵 (150g)' },
       { name: '밥', amount: '2공기' },
@@ -84,7 +85,7 @@ window.FM_RECIPES = [
     source: 'FridgeMate 팀 작성 (일반 가정식)'
   },
   {
-    name: '된장찌개', emoji: '🥘', servings: '2인분', time: '25분', level: '쉬움',
+    name: '된장찌개', image: 'images/recipes/doenjang-jjigae.jpg', emoji: '🥘', servings: '2인분', time: '25분', level: '쉬움',
     ingredients: [
       { name: '두부', amount: '1/2모 (150g)' },
       { name: '애호박', amount: '1/3개' },
@@ -267,7 +268,7 @@ window.FM_RECIPES = [
   ,
   /* ---------- 12/6 추가 (이정남): 바코드 가상 DB 상품·품목 사전 재료로 만들 수 있는 요리 30개 ---------- */
   {
-    name: '소고기뭇국', emoji: '🍲', servings: '3인분', time: '35분', level: '쉬움',
+    name: '소고기뭇국', image: 'images/recipes/sogogi-mutguk.jpg', emoji: '🍲', servings: '3인분', time: '35분', level: '쉬움',
     ingredients: [
       { name: '국거리 소고기', amount: '200g', alias: ['양지', '국거리', '소고기'] },
       { name: '무', amount: '1/4개 (300g)' },
@@ -309,7 +310,7 @@ window.FM_RECIPES = [
     source: 'FridgeMate 팀 작성 (일반 가정식)'
   },
   {
-    name: '소고기 등심구이', emoji: '🥩', servings: '2인분', time: '15분', level: '쉬움',
+    name: '소고기 등심구이', image: 'images/recipes/deungsim-gui.jpg', emoji: '🥩', servings: '2인분', time: '15분', level: '쉬움',
     ingredients: [
       { name: '소 등심', amount: '300g', alias: ['등심', '소고기', '스테이크'] },
       { name: '양파', amount: '1/2개' },
@@ -391,7 +392,7 @@ window.FM_RECIPES = [
     source: 'FridgeMate 팀 작성 (일반 가정식)'
   },
   {
-    name: '제육 덮밥', emoji: '🍛', servings: '2인분', time: '25분', level: '쉬움',
+    name: '제육 덮밥', image: 'images/recipes/jeyuk-deopbap.jpg', emoji: '🍛', servings: '2인분', time: '25분', level: '쉬움',
     ingredients: [
       { name: '돼지 앞다리살', amount: '300g', alias: ['앞다리', '돼지고기', '불고기용'] },
       { name: '양파', amount: '1/2개' },
@@ -431,7 +432,7 @@ window.FM_RECIPES = [
     source: 'FridgeMate 팀 작성 (일반 가정식)'
   },
   {
-    name: '김치찌개', emoji: '🍲', servings: '2인분', time: '30분', level: '쉬움',
+    name: '김치찌개', image: 'images/recipes/kimchi-jjigae.jpg', emoji: '🍲', servings: '2인분', time: '30분', level: '쉬움',
     ingredients: [
       { name: '김치', amount: '2컵', alias: ['포기김치', '배추김치'] },
       { name: '돼지고기', amount: '200g', alias: ['삼겹살', '목살', '앞다리', '돼지'] },
@@ -657,7 +658,7 @@ window.FM_RECIPES = [
     source: 'FridgeMate 팀 작성 (일반 가정식)'
   },
   {
-    name: '떡볶이', emoji: '🌶️', servings: '2인분', time: '20분', level: '쉬움',
+    name: '떡볶이', image: 'images/recipes/tteokbokki.jpg', emoji: '🌶️', servings: '2인분', time: '20분', level: '쉬움',
     ingredients: [
       { name: '떡볶이 떡', amount: '300g', alias: ['떡볶이', '가래떡'] },
       { name: '어묵', amount: '2장', alias: ['어묵'] },
@@ -772,7 +773,7 @@ window.FM_RECIPES = [
     source: 'FridgeMate 팀 작성 (일반 가정식)'
   },
   {
-    name: '오이무침', emoji: '🥒', servings: '3인분 (반찬)', time: '10분', level: '쉬움',
+    name: '오이무침', image: 'images/recipes/oi-muchim.jpg', emoji: '🥒', servings: '3인분 (반찬)', time: '10분', level: '쉬움',
     ingredients: [
       { name: '오이', amount: '2개' },
       { name: '양파', amount: '1/4개' }
@@ -830,7 +831,7 @@ window.FM_RECIPES = [
     source: 'FridgeMate 팀 작성 (일반 가정식)'
   },
   {
-    name: '카레라이스', emoji: '🍛', servings: '3인분', time: '35분', level: '쉬움',
+    name: '카레라이스', image: 'images/recipes/curry-rice.jpg', emoji: '🍛', servings: '3인분', time: '35분', level: '쉬움',
     ingredients: [
       { name: '감자', amount: '2개' },
       { name: '당근', amount: '1/2개' },

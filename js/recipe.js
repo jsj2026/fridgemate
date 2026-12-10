@@ -3,6 +3,8 @@
  * 요구사항: FUN-037 보유 재료 1개 이상 쓰는 레시피 / FUN-038 임박 재료 많이 쓰는 순
  *          FUN-039 있는 재료·부족한 재료 표시 / FUN-040 결과 없음 안내
  *          12/6 추가: 재료 다른 이름(alias) 맞추기, 보기 필터(전체 / 바로 만들 수 있어요 / 임박 재료)
+ *          12/10 추가: 상세 화면에 "유튜브에서 요리 영상 보기" (요리 이름으로 유튜브 검색)
+ *          12/10 추가: 완성 사진 — 레시피에 image: 'images/recipes/파일명.jpg'가 있으면 카드·상세에 표시, 없으면 이모지만
  * 화면 자리: #recipe-area
  * 데이터: data/recipes.js 의 FM_RECIPES (재료 양·양념·요리 순서·팁 포함)
  * ========================================================================= */
@@ -121,7 +123,7 @@
       const r = x.recipe;
       const have = x.rows.filter(function (w) { return w.state !== 'missing'; });
       const missing = x.rows.filter(function (w) { return w.state === 'missing'; });
-      html += '<article class="card rc-card">' +
+      html += '<article class="card rc-card">' + photo(r, 'rc-photo') +
         '<div class="rc-head"><h3><span aria-hidden="true">' + (r.emoji || '🍽') + '</span> ' + esc(r.name) + '</h3>' +
         (x.urgentCount ? '<span class="badge st-soon">임박 재료 ' + x.urgentCount + '개</span>' : '') + '</div>' +
         meta(r) +
@@ -137,11 +139,26 @@
   }
 
   /** 레시피 상세 창: 재료 양, 양념, 요리 순서, 팁 */
+  /** 유튜브 검색 주소 (12/10)
+   *  레시피마다 특정 영상 주소를 넣으면 영상이 지워지거나 바뀌어도 알 수 없어서,
+   *  "요리 이름 + 레시피"로 검색한 결과를 연다. 인터넷이 필요하다. */
+  function youtubeUrl(r) {
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(r.name + ' 레시피');
+  }
+
+  /** 완성 사진 (12/10). 사진 파일이 없거나 못 불러오면 사진 칸을 숨기고 이모지만 보인다 */
+  function photo(r, cls) {
+    if (!r.image) return '';
+    return '<img class="' + cls + '" src="' + esc(r.image) + '" alt="' + esc(r.name) + ' 완성 사진" loading="lazy" ' +
+      'onerror="this.style.display=\'none\'">';
+  }
+
   function openDetail(x) {
     const r = x.recipe;
     const steps = Array.isArray(r.steps) ? r.steps : [r.steps];
 
     let html = '<div class="rc-detail">' +
+      photo(r, 'rc-photo big') +
       '<h3><span aria-hidden="true">' + (r.emoji || '🍽') + '</span> ' + esc(r.name) + '</h3>' + meta(r);
 
     // 재료 (냉장고 재료)
@@ -166,6 +183,9 @@
       steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
 
     if (r.tip) html += '<div class="rc-tip"><b>💡 팁</b> ' + esc(r.tip) + '</div>';
+    html += '<a class="btn block rc-video" href="' + youtubeUrl(r) + '" target="_blank" rel="noopener noreferrer">' +
+      '▶ 유튜브에서 "' + esc(r.name) + '" 영상 보기</a>' +
+      '<p class="muted rc-src" style="margin-top:4px">영상은 유튜브 검색 결과로 열려요 (인터넷 필요)</p>';
     html += '<p class="muted rc-src">계량: 1큰술 = 밥숟가락 1개 · 1작은술 = 찻숟가락 1개<br>출처: ' + esc(r.source || '-') + '</p>' +
       '<button class="btn block" data-act="close">닫기</button></div>';
 

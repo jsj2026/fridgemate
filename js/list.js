@@ -78,6 +78,8 @@
       '</div>';
 
     html += '<div id="list-body"></div>';
+    // 앱 버전 (12/10): 어떤 버전으로 시험·시연하는지 화면에서 바로 확인
+    if (FM.VERSION) html += '<p class="app-ver">FridgeMate ' + FM.VERSION.release + ' · v' + FM.VERSION.number + ' (' + FM.VERSION.date + ')</p>';
     area.innerHTML = html;
     renderBody();
   }

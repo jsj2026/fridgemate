@@ -6,7 +6,8 @@
  *
  * [현재 상태] 공통 기반에서 만든 "기본 직접 입력 폼"입니다. 이석환님이 이어서 개발해 주세요.
  *   - 바코드 버튼  → js/barcode.js 의 FM.barcode.start(콜백) 연결
- *   - 소비기한 촬영 → js/ocr.js 의 FM.ocr.start(콜백) 연결
+ *   - 소비기한 직접 입력 버튼 → 날짜 선택 창 열기 (12/10: 촬영 인식(OCR)은 R2 이월, CR-04)
+ *   - 단위 선택(개·g·ml 등). g·ml이면 '수량' 칸을 '양'으로 바꿔 무게·부피를 입력 (12/10)
  *   - 자동완성(FUN-014): data/foods.js 의 FM_FOODS 사용
  * 저장은 반드시 FM.store.addItem({...}) 을 사용하세요. (형식: js/common/storage.js 맨 위 설명)
  * ========================================================================= */
@@ -15,19 +16,20 @@
 
   function formHtml() {
     const opts = FM.store.STORAGES.map(function (s) { return '<option>' + s + '</option>'; }).join('');
+    const unitOpts = UNITS.map(function (u) { return '<option value="' + u + '">' + u + '</option>'; }).join('');
     return '' +
       '<h2>재료 등록</h2>' +
       '<div class="reg-actions">' +
       '  <button class="btn" id="reg-barcode" type="button">📷 바코드로 등록</button>' +
-      '  <button class="btn" id="reg-ocr" type="button">📅 소비기한 촬영</button>' +
+      '  <button class="btn" id="reg-ocr" type="button">📅 소비기한 직접 입력</button>' +
       '</div>' +
       '<form class="card form" id="reg-form" novalidate>' +
       '  <div class="field"><label for="reg-name">품목명</label>' +
       '    <input class="input" id="reg-name" list="reg-foods" placeholder="예: 우유" autocomplete="off"></div>' +
       '  <datalist id="reg-foods"></datalist>' +
       '  <div class="row">' +
-      '    <div class="field"><label for="reg-qty">수량</label><input class="input" id="reg-qty" type="number" min="0.1" step="any" value="1"></div>' +
-      '    <div class="field"><label for="reg-unit">단위</label><input class="input" id="reg-unit" value="개"></div>' +
+      '    <div class="field"><label for="reg-qty" id="reg-qty-label">수량</label><input class="input" id="reg-qty" type="number" min="0.1" step="any" value="1" inputmode="decimal"></div>' +
+      '    <div class="field"><label for="reg-unit">단위</label><select class="input" id="reg-unit">' + unitOpts + '</select></div>' +
       '  </div>' +
       '  <div class="row">' +
       '    <div class="field"><label for="reg-storage">보관 위치</label><select class="input" id="reg-storage">' + opts + '</select></div>' +
@@ -41,8 +43,41 @@
       '</form>';
   }
 
+  /* 단위 (12/10)
+   *  - 개수 단위: 개, 봉, 팩, 통, 병, 마리 → "수량" (예: 우유 2개)
+   *  - 무게·부피 단위: g, ml → "양" (예: 돼지고기 500g). 처리할 때도 같은 숫자로 일부만 소비할 수 있음 (150g 쓰면 350g 남음)
+   *  - 바코드 상품의 단위가 목록에 없으면(예: '모', '단') 그 단위를 목록에 추가해 그대로 보여 줌 */
+  const UNITS = ['개', 'g', 'ml', '봉', '팩', '통', '병', '마리'];
+  const MEASURE = { g: '무게', ml: '부피' };
+
+  function setUnit(u) {
+    const sel = document.getElementById('reg-unit');
+    if (u && !Array.prototype.some.call(sel.options, function (o) { return o.value === u; })) {
+      const o = document.createElement('option'); o.value = u; o.textContent = u; sel.appendChild(o);
+    }
+    sel.value = u || '개';
+    syncQtyLabel();
+  }
+
+  /** 단위에 맞게 "수량/양" 이름과 입력 예시를 바꿈 */
+  function syncQtyLabel() {
+    const u = document.getElementById('reg-unit').value;
+    const qty = document.getElementById('reg-qty');
+    const label = document.getElementById('reg-qty-label');
+    if (MEASURE[u]) {
+      label.textContent = '양 (' + MEASURE[u] + ', ' + u + ')';
+      qty.placeholder = u === 'g' ? '예: 500' : '예: 1000';
+      qty.step = '1';
+    } else {
+      label.textContent = '수량';
+      qty.placeholder = '예: 1';
+      qty.step = 'any';
+    }
+  }
+
   function resetForm() {
     document.getElementById('reg-form').reset();
+    setUnit('개');
     document.getElementById('reg-date').value = FM.util.addDays(7);
     document.getElementById('reg-barcode-value').value = '';
     document.getElementById('reg-category').value = '';
@@ -80,7 +115,7 @@
     $('reg-name').value = r.name || '';
     $('reg-date').value = r.expiryDate || '';          // 없으면 빈칸 (권장 보관기간으로 자동 대체 안 함, FUN-015)
     $('reg-qty').value = r.quantity !== '' && r.quantity != null ? r.quantity : '';
-    $('reg-unit').value = r.unit || '';
+    setUnit(r.unit || '개');
     if (r.storage) $('reg-storage').value = r.storage;
 
     const missing = (r.missing || []).filter(function (k) { return k !== 'storage' || !r.found; });
@@ -125,14 +160,19 @@
       } else FM.util.toast('바코드 기능은 준비 중이에요.');
     });
 
-    // 소비기한 촬영 (js/ocr.js)
+    // 소비기한 직접 입력 (12/10): 날짜 선택 창을 바로 엶. 촬영 인식(OCR)은 R2 이월(CR-04)이라 js/ocr.js는 연결하지 않음
     document.getElementById('reg-ocr').addEventListener('click', function () {
-      if (FM.ocr && FM.ocr.start) {
-        FM.ocr.start(function (date) {
-          // date: 'YYYY-MM-DD' (사용자가 확인한 날짜만 넘겨주세요, FUN-021)
-          if (date) document.getElementById('reg-date').value = date;
-        });
-      } else FM.util.toast('소비기한 촬영 기능은 준비 중이에요.');
+      const d = document.getElementById('reg-date');
+      d.focus();
+      try { if (d.showPicker) d.showPicker(); } catch (e) { /* 지원하지 않는 브라우저는 칸에 커서만 둠 */ }
+    });
+
+    // 단위를 바꾸면 "수량/양" 표시 변경. 개 → g로 바꿀 때 기본값 1은 지워서 실수로 1g이 저장되지 않게 함
+    document.getElementById('reg-unit').addEventListener('change', function () {
+      const qty = document.getElementById('reg-qty');
+      if (MEASURE[this.value] && qty.value === '1') qty.value = '';
+      if (!MEASURE[this.value] && qty.value === '') qty.value = '1';
+      syncQtyLabel();
     });
 
     // 저장
@@ -141,7 +181,7 @@
       const r = FM.store.addItem({
         name: document.getElementById('reg-name').value,
         quantity: document.getElementById('reg-qty').value,
-        unit: document.getElementById('reg-unit').value.trim() || '개',
+        unit: document.getElementById('reg-unit').value || '개',
         storage: document.getElementById('reg-storage').value,
         expiryDate: document.getElementById('reg-date').value,
         barcode: document.getElementById('reg-barcode-value').value,
