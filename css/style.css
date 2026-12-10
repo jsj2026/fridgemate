@@ -166,3 +166,7 @@ button.alert-line:hover{border-color:currentColor}
 .form{display:flex;flex-direction:column;gap:12px}
 .rc-views{margin:6px 0 2px}
 .rc-views button{flex:0 0 auto;padding:0 12px;white-space:nowrap}
+.rc-video{margin-top:14px;text-decoration:none;color:#fff;background:#d93025;border-color:#d93025;text-align:center}
+.rc-photo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--line,#eee)}
+.rc-photo.big{aspect-ratio:4/3}
+.app-ver{margin:18px 0 4px;text-align:center;color:var(--muted);font-size:.75rem}
