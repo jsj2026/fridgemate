@@ -87,6 +87,17 @@
   }
 
   /* ---------- FUN-042 / FUN-043 가져오기 ---------- */
+  function replaceMessage(data) {
+    var nowItems = FM.store.getItems().length;
+    var nowHist = FM.store.getHistory().length;
+    var newItems = Array.isArray(data.items) ? data.items.length : 0;
+    var newHist = Array.isArray(data.history) ? data.history.length : 0;
+    return '지금 저장된 데이터가 지워지고 백업 내용으로 바뀌어요.\n\n' +
+      '지워짐: 식재료 ' + nowItems + '개 · 처리 기록 ' + nowHist + '건\n' +
+      '들어옴: 식재료 ' + newItems + '개 · 처리 기록 ' + newHist + '건\n\n' +
+      '이 작업은 되돌릴 수 없어요. 계속할까요?';
+  }
+
   function importBackup() {
     var input = document.getElementById('backup-file');
     var file = input && input.files && input.files[0];
@@ -109,8 +120,8 @@
       var err = validate(data);
       if (err) { showStatus('❌ ' + escapeHtml(err), 'error'); return; }
 
-      if (mode === 'replace' &&
-          !window.confirm('지금 저장된 데이터를 모두 지우고 백업 내용으로 바꿀까요?\n이 작업은 되돌릴 수 없어요.')) {
+      // FUN-043: 덮어쓰기는 삭제될 건수를 보여준 뒤 확인 (DEF-B-01 수정)
+      if (mode === 'replace' && !window.confirm(replaceMessage(data))) {
         showStatus('덮어쓰기를 취소했어요.', '');
         return;
       }
