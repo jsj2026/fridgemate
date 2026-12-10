@@ -446,10 +446,10 @@ with sync_playwright() as p:
 
     # UT-B-25 덮어쓰기 확인 창에 "삭제될 건수"가 나오는지 (FUN-043 문장 그대로 확인)
     msg = dialogs[0] if dialogs else ''
-    has_count = any(s in msg for s in ['2건', '2개'])
+    has_count = '지워짐: 식재료 2개' in msg   # 지금 있는 김치·쌀 2개 (백업의 2개와 헷갈리지 않게 '지워짐'으로 확인)
     rec('UT-B-25', '덮어쓰기 확인 창에 삭제될 건수 표시', 'FUN-043',
-        '확인 창에 지워질 데이터 수(김치·쌀 = 2개/2건) 표시', msg.replace('\n', ' '), has_count,
-        '요구사항은 "삭제될 건수를 보여준 뒤 확인". 현재 문구에는 건수가 없음 → DEF-B-01')
+        '확인 창에 "지워짐: 식재료 2개"(김치·쌀) 표시', msg.replace('\n', ' '), has_count,
+        'DEF-B-01 재시험 (12/10 backup.js 수정)')
 
     # UT-B-26 왕복 복원 (식재료 100건 + 이력 50건, 다른 브라우저 = 새 컨텍스트)
     fresh()
