@@ -464,7 +464,22 @@
       lines.push('END:VEVENT');
     });
     lines.push('END:VCALENDAR');
-    return lines.join('\r\n');
+    return lines.map(fold).join('\r\n');
+  }
+
+  /** RFC 5545 3.1: 한 줄이 75옥텟(UTF-8 바이트)을 넘으면 CRLF + 공백으로 접는다 (v1.5.0, REV-B-02).
+   *  한글은 3바이트라 글자 중간에서 자르지 않도록 글자 단위로 센다. */
+  function fold(line) {
+    const enc = new TextEncoder();
+    const out = [];
+    let cur = '', bytes = 0, limit = 75;
+    Array.from(line).forEach(function (ch) {
+      const n = enc.encode(ch).length;
+      if (bytes + n > limit) { out.push(cur); cur = ''; bytes = 0; limit = 74; }   // 이어지는 줄은 앞 공백 1바이트 포함 75
+      cur += ch; bytes += n;
+    });
+    out.push(cur);
+    return out.join('\r\n ');
   }
 
   function downloadIcs() {

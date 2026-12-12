@@ -110,7 +110,8 @@
       return '<h3>' + esc(it.name) + ' <span class="badge ' + st.cls + '">' + st.label + '</span></h3>' +
         '<p class="muted" style="margin:0 0 12px">' + esc(it.storage) + ' · ' +
         esc(it.quantity) + esc(it.unit) + ' · ' + esc(it.expiryDate) + '까지' +
-        (it.opened ? ' · 개봉' + (it.openedAt ? '(' + U.shortDate(it.openedAt) + ')' : '') : '') + '</p>';
+        (it.opened ? ' · 개봉' + (it.openedAt ? '(' + U.shortDate(it.openedAt) + ')' : '') : '') + '</p>' +
+        (it.source ? '<p class="muted" style="margin:-8px 0 12px;font-size:.8rem">정보 출처: ' + esc(it.source) + '</p>' : '');   // DAT-007 (v1.5.0)
     }
 
     const views = {

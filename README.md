@@ -4,13 +4,13 @@
 경희대학교 「오픈소스SW특론」(OSS 기반 SW 개발방법론) 팀 프로젝트 — 냉장고팀.
 
 - **앱 바로 열기:** https://jsj2026.github.io/fridgemate/ (휴대폰 브라우저에서 열고 "홈 화면에 추가"하면 앱처럼 쓸 수 있어요)
-- **현재 버전:** v1.4.3 (R1, 2026-12-12) — 화면 맨 아래 목록 끝에 버전이 표시됩니다.
+- **현재 버전:** v1.5.0 (R1, 2026-12-12) — 화면 맨 아래 목록 끝에 버전이 표시됩니다.
 
 ## 주요 기능 (R1)
 
 | 기능 | 설명 |
 | --- | --- |
-| 식재료 등록 | 바코드 스캔(카메라) 또는 번호 입력 → 상품 정보 자동 채움, 직접 입력, 품목 사전 기본값 |
+| 식재료 등록 | 바코드 스캔(카메라) 또는 번호 입력 → 상품 정보 자동 채움(출처 표시), 처음 보는 바코드는 입력한 이름을 기억, 같은 바코드면 수량 더하기 선택, 직접 입력 시 품목 제안(최대 5개)·품목/분류별 기본값 |
 | 보관 현황 | 냉장·냉동·실온별 목록, 소비기한 임박 순 정렬, 검색 |
 | 소비기한 안내 | 임박·오늘까지·기한 지남 요약, 브라우저 알림 |
 | 소비·폐기 처리 | 일부만 사용, 여러 개 한 번에 처리, 이력 |
@@ -41,8 +41,8 @@ python -m http.server 8000
 pip install playwright pillow
 playwright install chromium
 python tools/test/run_tests.py . out/it        # 통합·MOD-C·인수시험 (49개)
-python tools/test/run_tests_mod_a.py . out/a   # MOD-A 등록·바코드 (23개)
-python tools/test/run_tests_mod_b.py . out/b   # MOD-B 처리·알림·설정·백업·캘린더 (33개)
+python tools/test/run_tests_mod_a.py . out/a   # MOD-A 등록·바코드 (32개)
+python tools/test/run_tests_mod_b.py . out/b   # MOD-B 처리·알림·설정·백업·캘린더 (34개)
 python tools/oss/sensitivity.py                # OSS 평가 점수·민감도 분석
 ```
 

@@ -585,6 +585,15 @@ with sync_playwright() as p:
         urlparse(href).netloc == 'calendar.google.com' and q.get('action') == 'TEMPLATE' and '우유' in q.get('text', '')
         and ics.count('BEGIN:VEVENT') == 1 and '햄' not in ics)
 
+    # UT-B-33 .ics 줄 접기 (RFC 5545 3.1, v1.5.0 REV-B-02): 긴 한글 이름도 한 줄 75바이트 이하, 펼치면 원래 내용
+    ics = page.evaluate("""() => FM.gcal.icsText([{ itemId: 'x1', name: '아주아주 긴 이름의 유기농 국산 무항생제 한우 등심 구이용 선물세트 특가 상품', quantity: 1, unit: '팩', storage: '냉장', expiryDate: FM.util.addDays(5) }], 3)""")
+    raw_lines = ics.split('\r\n')
+    too_long = [l for l in raw_lines if len(l.encode('utf-8')) > 75]
+    unfolded = ics.replace('\r\n ', '')
+    rec('UT-B-33', '.ics 긴 줄 접기 (한글 포함 75바이트 이하)', 'INT-013, RFC 5545 3.1',
+        '모든 줄 75바이트 이하, 펼치면 SUMMARY에 품목명 그대로', f'최대 {max(len(l.encode("utf-8")) for l in raw_lines)}바이트, 초과 {len(too_long)}줄, 펼친 SUMMARY에 품목명={"선물세트 특가 상품" in unfolded}',
+        not too_long and '아주아주 긴 이름의 유기농 국산 무항생제 한우 등심 구이용 선물세트 특가 상품' in unfolded)
+
     rec('ENV', '시험 중 자바스크립트 오류', '-', '0건', f'{len(errors)}건 ' + '; '.join(errors[:3]), len(errors) == 0)
     b.close()
 
