@@ -37,7 +37,7 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | 모듈 | 등록 이름 (FM.register) | 담당 | 파일 |
 | --- | --- | --- | --- |
 | MOD-A 등록·바코드·OCR | `register` / `FM.barcode`, `FM.ocr` | 이석환 | register.js, barcode.js, ocr.js |
-| MOD-B 처리·알림·설정·백업 | `process`, `alert`, `settings`, `backup` | 이지선 | process.js, alert.js, settings.js, backup.js |
+| MOD-B 처리·알림·설정·백업 | `process`, `alert`, `settings`, `backup`, `gcal` | 이지선 | process.js, alert.js, settings.js, backup.js, gcal.js (CR-05) |
 | MOD-C 공통 기반·목록·레시피 | `FM.store`, `FM.util`, `list`, `recipe` | 이정남 | common/storage.js, common/utils.js, common/app.js, list.js, recipe.js, css/style.css |
 
 ## 3. 인터페이스 목록
@@ -112,6 +112,7 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | 바코드 조회 결과 (v1.1 확장) | `barcode, name, category, brand, volume, storage, expiryDate, quantity, unit, weightG, testCase` (없는 값은 빈 문자열) + `found`(DB에 있음), `missing`(직접 입력해야 할 칸 목록), `reason`(`'ok'` \| `'not-found'` \| `'db-error'`). register.js는 `missing` 칸을 빨간색으로 표시 (FUN-055) |
 | 내장 가상 상품 DB (DAT-013) | `data/demo-products.json`: `products[]` = `barcode, productName, brand, category, volume, storageType, demoExpiryDate, shelfLifeDays, quantity, unit, weightG, testCase` (팀 자체 가상 데이터 100개) |
 | 설정 | `soonDays`(임박 기준일, 기본 3, 1\~7), `notify`(단말 알림 켜짐), `lastNotified`(마지막 알림 날짜) |
+| 설정 · 캘린더 연동 (CR-05, DAT-014) | `gcalLinked`(연결 여부), `gcalDemo`(시연 모드), `gcalLastSync`(마지막 동기화 시각), `gcalDemoEvents`(시연용 가상 일정), `gcalClientId`(R2용 OAuth 클라이언트 ID). **이메일·액세스 토큰은 저장하지 않는다** (NFR-SEC-003) |
 | 상품 정보 캐시 | `barcode, name, category, source, fetchedAt` — 저장소 함수는 있으나 R1 바코드 모듈은 사용하지 않음 (FUN-011 미구현) |
 | 백업 파일 | `app: 'FridgeMate', schemaVersion, exportedAt, items, history, settings` (파일명 `fridgemate-backup-YYYYMMDD.json`) |
 

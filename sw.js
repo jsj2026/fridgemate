@@ -12,7 +12,7 @@
  * 파일을 추가·삭제하면 APP_FILES를 고치고 CACHE 이름의 버전을 올려 주세요.
  * 데이터(식재료)는 여기서 다루지 않는다. 데이터는 공통 저장소(localStorage)에만 있다.
  * ========================================================================= */
-const CACHE = 'fridgemate-v1.4.1';   // FM.VERSION(js/common/utils.js)과 같이 올림
+const CACHE = 'fridgemate-v1.4.3';   // FM.VERSION(js/common/utils.js)과 같이 올림
 
 const APP_FILES = [
   './',
@@ -36,6 +36,7 @@ const APP_FILES = [
   'js/gcal.js',
   'js/backup.js',
   'js/demo.js',
+  'js/vendor/zxing/zxing-library-0.23.0.min.js',   // 1.4.3: BarcodeDetector 없는 기기(아이폰)도 오프라인 첫 스캔 가능 (ADR-001)
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/favicon-32.png',
