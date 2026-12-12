@@ -9,11 +9,11 @@
 
 ## 1. 지금 상태 (한눈에)
 
-- 현재 단계: **종료** (개발·통합·검증 완료, 앱 v1.4.3 배포. 최종보고서·발표 준비)
+- 현재 단계: **종료** (개발·통합·검증 완료, 앱 v1.5.0 배포. 최종보고서·발표 준비)
 - 남은 핵심 일: 최종보고서 각자 업로드 **12/16(수)** → 최종 발표 **12/17(목)** (각자 담당 부분, 개발 과정·앱 화면 중심)
 - 제출물: 1\~4번(중간 보완본, 설계자료, GitHub 주소, 시험 결과·영상)은 팀 공통, 5번 Final Report는 개인 → [제출 자료 목록](../final/submission-index.md)
-- 요구사항 현황 (R1 기능·데이터·인터페이스 67개): 구현 55 / 부분 3 / 미구현 2 / R2 이월 7, **R1 Must 미완료 0건** → [요구사항 관리](requirement-register.md)
-- 시험: 자동 시험(MOD-C 단위·통합·배포·인수) 49/49, MOD-A 단위 23/23, MOD-B 단위 33/33 Pass → [통합](../integration/integration-test-record.md), [검증·인수](../verification/verification-acceptance-record.md)
+- 요구사항 현황 (R1 기능·데이터·인터페이스 70개): 구현 63 / R2 이월 7, **R1 미완료 0건 (Must·Should 모두)** → [요구사항 관리](requirement-register.md)
+- 시험: 자동 시험(MOD-C 단위·통합·배포·인수) 49/49, MOD-A 단위 32/32, MOD-B 단위 34/34 Pass → [통합](../integration/integration-test-record.md), [검증·인수](../verification/verification-acceptance-record.md)
 - 남은 위험: 실제 휴대폰으로 바코드 인식률·속도 측정 못 함 (가상 카메라 100/100, p95 0.94초)
 
 ## 2. 개발 단계별 진행 (지침서 경량형 생명주기)

@@ -51,7 +51,7 @@
 | 실행 (앱) | **https://jsj2026.github.io/fridgemate/** — 휴대폰·PC 브라우저에서 바로 실행, 설치 불필요. 설정 탭 "🧪 시연용 데이터 불러오기"를 누르면 샘플 식재료로 시작 |
 | GitHub 저장소 | **https://github.com/jsj2026/fridgemate** |
 | 열람 권한 | **공개(Public) 저장소**라 로그인 없이 누구나 열람 가능 (tbchoi14@khu.ac.kr 포함) |
-| 앱 버전 | v1.4.3 (2026-12-12, R1) — 목록 탭 맨 아래에 표시 |
+| 앱 버전 | v1.5.0 (2026-12-12, R1) — 목록 탭 맨 아래에 표시 |
 | 로컬 실행 | 저장소를 받은 뒤 폴더에서 `python -m http.server 8000` → 브라우저에서 `http://localhost:8000` |
 
 ## 4. 시험 결과 및 화면 캡처·구동 영상
@@ -59,12 +59,12 @@
 | 구분 | 문서 | 결과 |
 | --- | --- | --- |
 | 단위시험 MOD-C (LITE-05C) | [unit-test-record-mod-c.md](../test/unit-test-record-mod-c.md) | Pass |
-| 단위시험 MOD-A (LITE-05A) | [unit-test-record-mod-a.md](../test/unit-test-record-mod-a.md) | 23/23 Pass |
-| 단위시험 MOD-B (LITE-05B) | [unit-test-record-mod-b.md](../test/unit-test-record-mod-b.md) | 33/33 Pass (결함 2건 수정 후) |
+| 단위시험 MOD-A (LITE-05A) | [unit-test-record-mod-a.md](../test/unit-test-record-mod-a.md) | 32/32 Pass |
+| 단위시험 MOD-B (LITE-05B) | [unit-test-record-mod-b.md](../test/unit-test-record-mod-b.md) | 34/34 Pass (결함 2건 수정 후) |
 | 바코드 시험 (MOD-A) | [바코드 앱 시험 결과](../../demo/barcode-app-test/바코드_앱_시험결과_2026-12-01.md) | 가상 카메라 100/100, p95 0.94초 |
 | 통합시험 (LITE-06) | [integration-test-record.md](../integration/integration-test-record.md) | Step-1\~3, 배포 Pass |
 | 검증·인수 (LITE-07) | [verification-acceptance-record.md](../verification/verification-acceptance-record.md) | SYS Pass 11·부분 2·미검증 2, AT 3/3 |
-| 자동 시험 재실행 (12/12) | [results-2026-12-12.json](../test/evidence/results-2026-12-12.json) | **49/49 Pass** (단위·통합·배포·인수), MOD-A 23/23, MOD-B 33/33, 자바스크립트 오류 0건 |
+| 자동 시험 재실행 (12/12) | [results-2026-12-12.json](../test/evidence/results-2026-12-12.json) | **49/49 Pass** (단위·통합·배포·인수), MOD-A 32/32, MOD-B 34/34 (v1.5.0 재시험), 자바스크립트 오류 0건 |
 
 **화면 캡처**
 
