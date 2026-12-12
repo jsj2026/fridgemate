@@ -2,11 +2,11 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.2 |
+| 버전 | v1.3 |
 | 관리 | 이정남 (통합 담당) |
-| 기준 문서 | [시스템·소프트웨어 요구사항 명세서](../requirements/system-software-requirements-specification.md) (SYS 17, FUN 54, DAT 12, INT 12, NFR 37) |
+| 기준 문서 | [시스템·소프트웨어 요구사항 명세서](../requirements/system-software-requirements-specification.md) v1.3 (SYS 17, FUN 59, DAT 13, INT 12, NFR 37) |
 | 함께 보는 문서 | [인터페이스 정의서](../architecture/interface-definition.md), [통합 시험 기록](../integration/integration-test-record.md) |
-| 기준일 | 2026-12-06 (main `39fbc10`, 바코드 PR #44 반영, 시험 결과 반영) |
+| 기준일 | 2026-12-12 (main `c12c745`, 앱 v1.4.1). 이전 기준일 12/6 (main `39fbc10`) |
 
 요구사항마다 할당 모듈, 구현 근거(파일·PR), 현재 상태, 검증 계획을 연결한다. 최종보고서의 Final RTM은 이 표에 단위·통합·수락 시험 결과를 채워 완성한다.
 
@@ -18,9 +18,11 @@
 
 | 구현 | 부분 | 미구현 | R2 이월 | 합계 |
 | --- | --- | --- | --- | --- |
-| 51 | 3 | 2 | 7 | 63 |
+| 55 | 3 | 2 | 7 | 67 |
 
 11/29 대비: 바코드(PR #44)와 MOD-C 업데이트(12/6: 품목 사전 204개, 오프라인 실행)로 구현 40 → 51. 변경요청 CR-03(바코드 R1 범위: 내장 가상 DB·EAN-13, 공개 DB 연동은 R2)과 CR-04(OCR R2 이월)를 PO가 12/6 승인했다. 공개 DB 연동 INT-003·004는 R1 집계에서 빠지고, 구현 중 생긴 FUN-055·DAT-013이 추가되었다.
+
+12/12 (v1.3): 12/10 앱 개선에서 요구사항 없이 먼저 구현된 기능 4개를 CR-05로 FUN-056\~059(Could)로 등록하고 시험과 연결했다. 등록 전에는 코드는 있는데 요구사항이 없는 **역방향 Trace Gap**이었다.
 
 **R1 Must 미완료: 0건 (Trace Gap 0).** 남은 미구현 2건(FUN-011·012)과 부분 3건은 모두 Should이며 최종보고서에 사유를 기록한다.
 
@@ -102,6 +104,10 @@
 | FUN-052 | 그룹 관리자가 구성원을 제외할 수 | Could | R2 | - | - | R2 | 범위 밖 |
 | FUN-053 | 사용자가 잘못된 상품 정보를 신고하고 서비스 관리자가 이를 수정할 수 | Won't | 제외 | - | - | 제외 | 범위 밖 |
 | FUN-054 | 서비스 관리자가 외부 연동 상태와 알림 발송 결과를 조회할 수 | Won't | 제외 | - | - | 제외 | 범위 밖 |
+| FUN-056 | 레시피 상세에 요리 영상 검색 링크, 완성 사진(없으면 칸 숨김) (CR-05) | Could | R1 | MOD-C 이정남 | recipe.js (PR #50) | 구현 | UT-C-20·21 Pass |
+| FUN-057 | 목록 맨 아래 앱 버전 표시 (CR-05) | Could | R1 | MOD-C 이정남 | list.js, utils.js `FM.VERSION` (PR #50) | 구현 | UT-C-22 Pass |
+| FUN-058 | 설정에서 시연용 샘플 데이터 불러오기, 바꾸기 전 확인 (CR-05) | Could | R1 | MOD-C 이정남 | demo.js (PR #51) | 구현 | UT-C-23 Pass |
+| FUN-059 | 구글 캘린더 소비기한 일정·알림 연동 (FUN-034 보완, CR-05) | Could | R1 | MOD-B 이지선 | gcal.js (PR #52) | 구현 | gcal_mock_test.js 8항목 통과 (시연 모드). 실제 구글 계정은 클라이언트 ID 설정 후 |
 | DAT-001 | 식재료 레코드는 itemId(UUID), name, category, barcode… | Must | R1 | MOD-C 이정남 | storage.js (PR #20) | 구현 | 인터페이스 정의서 v1.0 4장 |
 | DAT-002 | expiryDate는 YYYY-MM-DD 형식으로 저장하고, D-day는 단말 로컬… | Must | R1 | MOD-C 이정남 | storage.js (PR #20) | 구현 | 인터페이스 정의서 v1.0 4장 |
 | DAT-003 | storage는 "냉장", "냉동", "실온" 중 하나여야 한다. | Must | R1 | MOD-C 이정남 | storage.js (PR #20) | 구현 | 인터페이스 정의서 v1.0 4장 |
@@ -180,3 +186,4 @@
 | v1.0 | 11/29 | 요구사항 명세서의 실제 ID(SYS·FUN·DAT·INT·NFR) 기준으로 전면 정정, 모듈 할당·구현 근거·상태·Issue 연결 |
 | v1.1 | 12/6 | 바코드(PR #44) 반영, OCR R2 이월, 단위·통합·인수시험 결과 연결, "R2 이월" 상태 추가 |
 | v1.2 | 12/6 | CR-03·CR-04 승인 반영, FUN-055·DAT-013 추가, R1 Must 미완료 0건, MOD-C 업데이트(DAT-009·FUN-044 구현) |
+| v1.3 | 12/12 | CR-05: FUN-056\~059 추가(구현 후 등록, 시험 연결), 기준일 갱신 |
