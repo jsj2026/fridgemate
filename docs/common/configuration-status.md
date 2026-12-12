@@ -40,6 +40,7 @@
 | 설계 | MOD-A 설계서 | docs/design/module-register-ocr.md | v1.1 | 이석환 |
 | 설계 | MOD-B 설계서, 구글 캘린더 설계 | docs/design/module-notify-backup.md, google-calendar-integration.md | v1.1 | 이지선 |
 | 설계 | MOD-C 설계서 | docs/design/module-core-list-recipe.md | v1.1 | 이정남 |
+| 설계 | 구현 자료 개요 | docs/design/implementation-overview.md | v1.0 | 이정남 |
 | OSS | 평가기준, 상세평가 | docs/oss-evaluation/ | v0.1 | 이지선 |
 | 시험 | 단위시험 기록 MOD-C / MOD-B | docs/test/unit-test-record-mod-c.md, unit-test-record-mod-b.md | v1.0 | 이정남 / 이지선 |
 | 시험 | 통합 시험 기록 | docs/integration/integration-test-record.md | v1.1 | 이정남 |

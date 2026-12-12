@@ -34,6 +34,7 @@
 | 아키텍처 결정 기록 (ADR) | [docs/adr/](../adr/README.md) — 서버 없는 PWA, 저장소+이벤트, OSS 선정, 가상 바코드 DB, OCR R2 | ADR-001\~005 |
 | 모듈 설계서 | [MOD-A 등록·바코드](../design/module-register-ocr.md), [MOD-B 처리·알림·설정·백업](../design/module-notify-backup.md), [MOD-C 공통 기반·목록·레시피](../design/module-core-list-recipe.md), [구글 캘린더 연동](../design/google-calendar-integration.md) | v1.1 |
 | OSS 평가 | [평가기준](../oss-evaluation/evaluation-criteria.md), [상세평가](../oss-evaluation/detailed-evaluation.md) | v0.1 |
+| 구현 자료 | [구현 자료 개요](../design/implementation-overview.md) — 파일별 담당·역할·요구사항·PR, 핵심 코드 | v1.0 |
 | 구현 소스 | `index.html`, `sw.js`, `js/` (모듈별 파일), `css/`, `data/` (품목 사전 204개, 레시피 42개, 가상 상품 DB 100개) | main |
 | 형상·진행 관리 | [형상관리](../common/configuration-status.md) v1.2, [진행 관리](../common/progress-tracker.md) v1.1, [AI 공통 지시문](../common/ai-instructions.md) | |
 | AI 리뷰 | [AI 교차 리뷰 (Gemini·Claude)](../review/ai-cross-review-srs4.md) | |
