@@ -521,6 +521,70 @@ with sync_playwright() as p:
         '모듈 연동 시연 영상(12/10)의 ⑧~⑩ 단계를 앱 함수로 재현. 저울·카메라·라벨 출력은 시험 범위 밖')
     page.evaluate('FM.util.closeSheet()')
 
+    # ===================== 구글 캘린더 연동 (gcal.js, CR-05) =====================
+    # 시험 중 구글로 나가는 요청은 막는다 (로그인 스크립트·API 모두)
+    page.route('**/accounts.google.com/**', lambda r: r.abort())
+    page.route('**/www.googleapis.com/**', lambda r: r.abort())
+    KEY_JS = "() => localStorage.getItem('fm.v1') || ''"
+
+    # UT-B-29 시연 모드로 연결 → 이메일이 저장소·백업 어디에도 남지 않음
+    fresh([{'name': '우유', 'd': 2}])
+    tab('settings')
+    page.click('#gcal-on'); page.wait_for_selector('#gcal-email')
+    demo_locked = page.eval_on_selector('#gcal-demo', 'e => e.checked && e.disabled')
+    page.fill('#gcal-email', 'tester@example.com')
+    page.click('#gcal-login'); page.wait_for_timeout(2200)
+    st = page.evaluate('() => FM.store.getSettings()')
+    raw = page.evaluate(KEY_JS)
+    backup = json.dumps(page.evaluate('() => FM.store.exportAll()'))
+    status = page.inner_text('#gcal-area').replace('\n', ' ')
+    shot(page, 'ut-b-29-gcal-demo')
+    rec('UT-B-29', '구글 캘린더 시연 모드 연결 → 이메일을 저장하지 않음', 'FUN-057, NFR-SEC-003, CR-05',
+        '연결됨(시연 모드), 설정·localStorage·백업 어디에도 이메일 없음',
+        f"시연 고정={demo_locked}, 연결={st.get('gcalLinked')}, 시연={st.get('gcalDemo')}, "
+        f"이메일 저장: 설정={'gcalEmail' in st}, localStorage={'tester@example.com' in raw}, 백업={'tester@example.com' in backup}",
+        demo_locked and st.get('gcalLinked') is True and st.get('gcalDemo') is True and 'gcalEmail' not in st
+        and 'tester@example.com' not in raw and 'tester@example.com' not in backup and '시연 모드' in status)
+
+    # UT-B-30 예전 버전(v1.4.0~1.4.1)이 저장한 이메일 → 앱을 열면 지움
+    fresh()
+    page.evaluate("() => { const d = JSON.parse(localStorage.getItem('fm.v1')); d.settings.gcalEmail = 'old@example.com';"
+                  " localStorage.setItem('fm.v1', JSON.stringify(d)); }")
+    page.reload(); page.wait_for_load_state('networkidle')
+    raw = page.evaluate(KEY_JS)
+    rec('UT-B-30', '예전 버전이 저장한 이메일 → 앱을 열 때 삭제', 'NFR-SEC-003, CR-05',
+        'localStorage에서 old@example.com 사라짐', f"남아 있음={'old@example.com' in raw}", 'old@example.com' not in raw)
+
+    # UT-B-31 이메일이 들어 있는 예전 백업을 가져와도 저장되지 않음
+    fresh()
+    tab('settings')
+    old_backup = json.dumps({'app': 'FridgeMate', 'schemaVersion': 1, 'items': [], 'history': [],
+                             'settings': {'soonDays': 3, 'gcalEmail': 'leak@example.com'}})
+    confirm_answer['ok'] = True
+    page.check('input[name="backup-mode"][value="merge"]')
+    set_file('fridgemate-backup.json', old_backup); page.click('#backup-import'); page.wait_for_timeout(300)
+    raw = page.evaluate(KEY_JS)
+    rec('UT-B-31', '이메일이 든 예전 백업 가져오기 → 이메일은 저장 안 됨', 'NFR-SEC-003, FUN-042, CR-05',
+        '가져오기 성공, localStorage에 leak@example.com 없음',
+        f"상태=\"{page.inner_text('#backup-status')[:30]}\", 남아 있음={'leak@example.com' in raw}",
+        'leak@example.com' not in raw)
+
+    # UT-B-32 로그인 없이: "캘린더에 추가" 링크 + .ics 내려받기
+    fresh([{'name': '우유', 'd': 2}, {'name': '햄', 'd': -1}])
+    tab('settings')
+    href = page.get_attribute('#gcal-area a.link', 'href') or ''
+    from urllib.parse import urlparse, parse_qs
+    q = {k: v[0] for k, v in parse_qs(urlparse(href).query).items()}
+    with page.expect_download() as dl:
+        page.click('#gcal-ics')
+    ics = open(dl.value.path(), encoding='utf-8').read()
+    rec('UT-B-32', '로그인 없이 "캘린더에 추가" 링크와 .ics 내려받기', 'FUN-056, INT-013, CR-05',
+        '링크 = calendar.google.com TEMPLATE·우유 / .ics 일정 1개(기한 지난 햄 제외)',
+        f"링크 {urlparse(href).netloc} action={q.get('action')} 제목에 우유={'우유' in q.get('text', '')} / "
+        f"{dl.value.suggested_filename}, 일정 {ics.count('BEGIN:VEVENT')}개, 햄 포함={'햄' in ics}",
+        urlparse(href).netloc == 'calendar.google.com' and q.get('action') == 'TEMPLATE' and '우유' in q.get('text', '')
+        and ics.count('BEGIN:VEVENT') == 1 and '햄' not in ics)
+
     rec('ENV', '시험 중 자바스크립트 오류', '-', '0건', f'{len(errors)}건 ' + '; '.join(errors[:3]), len(errors) == 0)
     b.close()
 

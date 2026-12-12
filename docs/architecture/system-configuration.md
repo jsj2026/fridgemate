@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.1 (최종, 앱 v1.4.1 기준) |
+| 버전 | v1.1 (최종, 앱 v1.4.3 기준) |
 | 작성 | 이정남 |
 | 그림 원본 | [system-configuration-source.html](system-configuration-source.html) (브라우저로 열어 캡처하면 PNG가 됨) |
 | 관련 문서 | [인터페이스 정의서](interface-definition.md), 요구사항명세서, 모듈 설계서 (docs/design/), [통합 시험 기록](../integration/integration-test-record.md) |

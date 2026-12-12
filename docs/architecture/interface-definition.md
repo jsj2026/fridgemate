@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.2 (최종, 앱 v1.4.1 기준) |
+| 버전 | v1.2 (최종, 앱 v1.4.3 기준) |
 | 작성 | 이정남 |
 | 기준 코드 | main 브랜치 `js/common/storage.js`, `js/common/utils.js`, 각 모듈 파일 |
 | 관련 문서 | [체계 구성도](system-configuration.md), 모듈 설계서 (docs/design/), [통합 시험 기록](../integration/integration-test-record.md) |
@@ -37,7 +37,7 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | 모듈 | 등록 이름 (FM.register) | 담당 | 파일 |
 | --- | --- | --- | --- |
 | MOD-A 등록·바코드 | `register` / `FM.barcode` (`FM.ocr`은 R2) | 이석환 | register.js, barcode.js, data/demo-products.json, js/vendor/zxing/ (ocr.js는 연결 안 함) |
-| MOD-B 처리·알림·설정·백업 | `process`, `alert`, `settings`, `backup`, `gcal` | 이지선 | process.js, alert.js, settings.js, backup.js, gcal.js |
+| MOD-B 처리·알림·설정·백업 | `process`, `alert`, `settings`, `backup`, `gcal` | 이지선 | process.js, alert.js, settings.js, backup.js, gcal.js (CR-05) |
 | MOD-C 공통 기반·목록·레시피 | `FM.store`, `FM.util`, `FM.VERSION`, `list`, `recipe`, `demo` | 이정남 | common/storage.js, common/utils.js, common/app.js, list.js, recipe.js, demo.js, sw.js, data/foods.js, data/recipes.js, css/style.css |
 
 ## 3. 인터페이스 목록
@@ -114,7 +114,8 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | 처리 이력 | `historyId, itemId, name, type('소비' \| '폐기'), quantity, processedAt` + 선택 `unit, storage, expiryDate, before, after, putBack` (1년 지난 이력은 정리). 입력은 `type` 또는 `action` 모두 받음 (DEF-01 수정, PR #46) |
 | 바코드 조회 결과 (v1.1 확장) | `barcode, name, category, brand, volume, storage, expiryDate, quantity, unit, weightG, testCase` (없는 값은 빈 문자열) + `found`(DB에 있음), `missing`(직접 입력해야 할 칸 목록), `reason`(`'ok'` \| `'not-found'` \| `'db-error'`). register.js는 `missing` 칸을 빨간색으로 표시 (FUN-055) |
 | 내장 가상 상품 DB (DAT-013) | `data/demo-products.json`: `products[]` = `barcode, productName, brand, category, volume, storageType, demoExpiryDate, shelfLifeDays, quantity, unit, weightG, testCase` (팀 자체 가상 데이터 100개) |
-| 설정 | `soonDays`(임박 기준일, 기본 3, 1\~7 — 저장·복원 때 범위 밖이면 1\~7로 맞춤, DEF-B-02), `notify`(단말 알림 켜짐), `lastNotified`(마지막 알림 날짜). 구글 캘린더(v1.4.0): `gcalClientId, gcalLinked, gcalLastSync, gcalEmail, gcalDemo, gcalDemoEvents` |
+| 설정 | `soonDays`(임박 기준일, 기본 3, 1\~7 — 저장·복원 때 범위 밖이면 1\~7로 맞춤, DEF-B-02), `notify`(단말 알림 켜짐), `lastNotified`(마지막 알림 날짜) |
+| 설정 · 캘린더 연동 (CR-05, DAT-014) | `gcalLinked`(연결 여부), `gcalDemo`(시연 모드), `gcalLastSync`(마지막 동기화 시각), `gcalDemoEvents`(시연용 가상 일정), `gcalClientId`(R2용 OAuth 클라이언트 ID). **이메일·액세스 토큰은 저장하지 않는다** (NFR-SEC-003) |
 | 상품 정보 캐시 | `barcode, name, category, source, fetchedAt` — 저장소 함수는 있으나 R1 바코드 모듈은 사용하지 않음 (FUN-011 미구현) |
 | 백업 파일 | `app: 'FridgeMate', schemaVersion, exportedAt, items, history, settings` (파일명 `fridgemate-backup-YYYYMMDD.json`) |
 
@@ -146,6 +147,6 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | v0.1 | 11/1 | 최초 작성. 메시지 버스와 6칸 표준 메시지, IndexedDB 저장을 가정 | PR #23 |
 | v1.0 | 11/29 | 실제 구현에 맞춰 정정. 공통 기반(PR #20)이 먼저 구현되면서 통신은 "공통 저장소 함수 + 이벤트" 방식, 저장은 localStorage로 단순화됨. 필드명(`itemId`, `storage`), 상태 5단계, 설정 칸, 처리 방식(삭제 + 이력)을 코드 기준으로 정정. 미연결 인터페이스(`items:batch`, `fm:filter`, MOD-A 공개 함수)를 상태와 Issue로 표시 | Issue #33, 통합 시험 기록 |
 | v1.1 | 12/6 | 바코드 결과를 `{barcode, name, category}`에서 소비기한·수량·단위·보관·`missing`·`reason`까지 확장(PR #44), 이력 입력에 `action`·다시 넣기 정보 추가(PR #46), OCR은 R2 이월. 통합시험에서 코드와 정의서 차이(CHG-01)와 이력 종류 결함(DEF-01)을 찾아 정의서를 코드 기준으로 갱신 | 통합 시험 기록 v1.1 CHG-01, DEF-01 |
-| v1.2 | 12/12 | 최종 구현 반영: 구글 캘린더 모듈(gcal, PR #52)과 설정 칸, 시연 데이터(demo, PR #51), `FM.VERSION`(PR #50), 단위 목록(g·ml), 설정 `soonDays` 범위 맞춤(DEF-B-02, PR #55). OCR 함수는 화면에서 더 이상 부르지 않음 | 통합 시험 48/48 Pass (12/10), MOD-B 단위시험 기록 v1.0 |
+| v1.2 | 12/12 | 최종 구현 반영: 구글 캘린더 모듈(gcal, PR #52)과 설정 칸, 시연 데이터(demo, PR #51), `FM.VERSION`(PR #50), 단위 목록(g·ml), 설정 `soonDays` 범위 맞춤(DEF-B-02, PR #55). OCR 함수는 화면에서 더 이상 부르지 않음 | 통합 시험 49/49 Pass (12/12), MOD-B 단위시험 기록 |
 
 **설계 변경 사유**: R1은 서버 없이 한 브라우저에서만 동작하므로, 별도 메시지 버스 없이 공통 저장소 함수와 이벤트만으로 모듈을 분리할 수 있다. 모든 저장을 `FM.store` 한 곳으로 모으고 변경을 이벤트로 알리는 방식이 같은 목적(모듈 간 직접 의존 제거, 데이터 형식 통일)을 더 적은 코드로 달성한다.

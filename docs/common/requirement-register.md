@@ -2,11 +2,11 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.3 |
+| 버전 | v1.4 |
 | 관리 | 이정남 (통합 담당) |
-| 기준 문서 | [시스템·소프트웨어 요구사항 명세서](../requirements/system-software-requirements-specification.md) v1.3 (SYS 17, FUN 59, DAT 13, INT 12, NFR 37) |
+| 기준 문서 | [시스템·소프트웨어 요구사항 명세서](../requirements/system-software-requirements-specification.md) v1.4 (SYS 17, FUN 61, DAT 14, INT 14, NFR 37) |
 | 함께 보는 문서 | [인터페이스 정의서](../architecture/interface-definition.md), [통합 시험 기록](../integration/integration-test-record.md) |
-| 기준일 | 2026-12-12 (main `c12c745`, 앱 v1.4.1). 이전 기준일 12/6 (main `39fbc10`) |
+| 기준일 | 2026-12-12 (main `aa3aaef`, 앱 v1.4.3). 이전 기준일 12/6 (main `39fbc10`) |
 
 요구사항마다 할당 모듈, 구현 근거(파일·PR), 현재 상태, 검증 계획을 연결한다. 최종보고서의 Final RTM은 이 표에 단위·통합·수락 시험 결과를 채워 완성한다.
 
@@ -18,11 +18,13 @@
 
 | 구현 | 부분 | 미구현 | R2 이월 | 합계 |
 | --- | --- | --- | --- | --- |
-| 55 | 3 | 2 | 7 | 67 |
+| 58 | 3 | 2 | 7 | 70 |
 
 11/29 대비: 바코드(PR #44)와 MOD-C 업데이트(12/6: 품목 사전 204개, 오프라인 실행)로 구현 40 → 51. 변경요청 CR-03(바코드 R1 범위: 내장 가상 DB·EAN-13, 공개 DB 연동은 R2)과 CR-04(OCR R2 이월)를 PO가 12/6 승인했다. 공개 DB 연동 INT-003·004는 R1 집계에서 빠지고, 구현 중 생긴 FUN-055·DAT-013이 추가되었다.
 
-12/12 (v1.3): 12/10 앱 개선에서 요구사항 없이 먼저 구현된 기능 4개를 CR-05로 FUN-056\~059(Could)로 등록하고 시험과 연결했다. 등록 전에는 코드는 있는데 요구사항이 없는 **역방향 Trace Gap**이었다.
+12/12: 12/10 앱 개선에서 요구사항 없이 먼저 구현된 기능을 사후 변경요청으로 등록하고 시험과 연결했다. 등록 전에는 코드는 있는데 요구사항이 없는 **역방향 Trace Gap**이었다.
+- v1.3 CR-05 (이지선): 구글 캘린더 — FUN-056·057, DAT-014, INT-013 (R1), FUN-058·INT-014 (R2). 이메일 저장 문제(NFR-SEC-003)도 함께 수정
+- v1.4 CR-06 (이정남): 레시피 영상·사진, 버전 표시, 시연 데이터 — FUN-059\~061 (R1 Could)
 
 **R1 Must 미완료: 0건 (Trace Gap 0).** 남은 미구현 2건(FUN-011·012)과 부분 3건은 모두 Should이며 최종보고서에 사유를 기록한다.
 
@@ -86,6 +88,9 @@
 | FUN-034 | 단말 알림 권한이 허용되어 있으면 하루 1회, 그날 첫 실행 시 임박 품목 요약을 … | Should | R1 | MOD-B 이지선 | alert.js (PR #27) | 구현 | 필터 연동·스타일 재시험 Pass (#30, #31) |
 | FUN-035 | 사용자가 임박 기준일을 1\~7일 범위에서 설정할 수 있게 해야 하며, 기본값은 3일… | Should | R1 | MOD-B 이지선 | settings.js (PR #28) | 구현 | IT-BC-003\~005 Pass |
 | FUN-036 | 사용자가 단말 알림 사용 여부를 켜고 끌 수 | Should | R1 | MOD-B 이지선 | settings.js (PR #28) | 구현 | IT-BC-003\~005 Pass |
+| FUN-056 | 로그인 없이 "캘린더에 추가" 링크·전체 일정 .ics 내려받기 (CR-05 추가) | Should | R1 | MOD-B 이지선 | gcal.js (PR #52) | 구현 | UT-B-32 Pass |
+| FUN-057 | 시연 모드: 앱 안 가상 캘린더·가상 알림, 시연 표시 (CR-05 추가) | Should | R1 | MOD-B 이지선 | gcal.js (PR #52) | 구현 | UT-B-29 Pass, gcal_mock_test |
+| FUN-058 | 구글 계정 로그인 캘린더 자동 동기화 (CR-05 추가) | Could | R2 | MOD-B 이지선 | gcal.js (PR #52, 기본 꺼짐) | R2 | 클라이언트 ID 미설정. gcal_mock_test(가짜 API)로만 확인 |
 | FUN-037 | 보유 식재료와 내장 레시피 데이터셋의 재료를 품목명으로 비교하여 보유 재료를 1개 … | Should | R1 | MOD-C 이정남 | recipe.js, data/recipes.js (PR #21, #22) | 구현 | UT-C-12·16 Pass (재료 다른 이름 맞추기 12/6) |
 | FUN-038 | 추천 레시피를 임박·오늘까지 재료 사용 수가 많은 순으로 정렬 | Should | R1 | MOD-C 이정남 | recipe.js, data/recipes.js (PR #21, #22) | 구현 | UT-C-12·16, AT-03 Pass |
 | FUN-039 | 레시피별로 보유 재료와 부족한 재료를 구분하여 표시 | Should | R1 | MOD-C 이정남 | recipe.js, data/recipes.js (PR #21, #22) | 구현 | UT-C-13·17·18 Pass |
@@ -104,10 +109,9 @@
 | FUN-052 | 그룹 관리자가 구성원을 제외할 수 | Could | R2 | - | - | R2 | 범위 밖 |
 | FUN-053 | 사용자가 잘못된 상품 정보를 신고하고 서비스 관리자가 이를 수정할 수 | Won't | 제외 | - | - | 제외 | 범위 밖 |
 | FUN-054 | 서비스 관리자가 외부 연동 상태와 알림 발송 결과를 조회할 수 | Won't | 제외 | - | - | 제외 | 범위 밖 |
-| FUN-056 | 레시피 상세에 요리 영상 검색 링크, 완성 사진(없으면 칸 숨김) (CR-05) | Could | R1 | MOD-C 이정남 | recipe.js (PR #50) | 구현 | UT-C-20·21 Pass |
-| FUN-057 | 목록 맨 아래 앱 버전 표시 (CR-05) | Could | R1 | MOD-C 이정남 | list.js, utils.js `FM.VERSION` (PR #50) | 구현 | UT-C-22 Pass |
-| FUN-058 | 설정에서 시연용 샘플 데이터 불러오기, 바꾸기 전 확인 (CR-05) | Could | R1 | MOD-C 이정남 | demo.js (PR #51) | 구현 | UT-C-23 Pass |
-| FUN-059 | 구글 캘린더 소비기한 일정·알림 연동 (FUN-034 보완, CR-05) | Could | R1 | MOD-B 이지선 | gcal.js (PR #52) | 구현 | gcal_mock_test.js 8항목 통과 (시연 모드). 실제 구글 계정은 클라이언트 ID 설정 후 |
+| FUN-059 | 레시피 상세에 요리 영상 검색 링크, 완성 사진(없으면 칸 숨김) (CR-06) | Could | R1 | MOD-C 이정남 | recipe.js (PR #50) | 구현 | UT-C-20·21 Pass |
+| FUN-060 | 목록 맨 아래 앱 버전 표시 (CR-06) | Could | R1 | MOD-C 이정남 | list.js, utils.js `FM.VERSION` (PR #50) | 구현 | UT-C-22 Pass |
+| FUN-061 | 설정에서 시연용 샘플 데이터 불러오기, 바꾸기 전 확인 (CR-06) | Could | R1 | MOD-C 이정남 | demo.js (PR #51) | 구현 | UT-C-23 Pass |
 | DAT-001 | 식재료 레코드는 itemId(UUID), name, category, barcode… | Must | R1 | MOD-C 이정남 | storage.js (PR #20) | 구현 | 인터페이스 정의서 v1.0 4장 |
 | DAT-002 | expiryDate는 YYYY-MM-DD 형식으로 저장하고, D-day는 단말 로컬… | Must | R1 | MOD-C 이정남 | storage.js (PR #20) | 구현 | 인터페이스 정의서 v1.0 4장 |
 | DAT-003 | storage는 "냉장", "냉동", "실온" 중 하나여야 한다. | Must | R1 | MOD-C 이정남 | storage.js (PR #20) | 구현 | 인터페이스 정의서 v1.0 4장 |
@@ -121,6 +125,7 @@
 | DAT-011 | R1에서 이름·이메일·전화번호와 같은 개인 식별정보를 수집·저장하지 | Must | R1 | MOD-C 이정남 | storage.js (개인정보 칸 없음) | 구현 | 검사(I) |
 | DAT-012 | 사용자 계정·냉장고 그룹 레코드(사용자 ID, 이메일, 비밀번호 해시, 그룹 ID,… | Could | R2 | - | - | R2 | 범위 밖 |
 | DAT-013 | 내장 가상 상품 DB 형식, 실제 상품 아님 표시 (CR-03 추가) | Should | R1 | MOD-A 이석환 | data/demo-products.json (PR #44) | 구현 | 검사: source "팀 자체 가상 데이터" |
+| DAT-014 | 캘린더 연동 설정, 이메일·토큰 저장 금지 (CR-05 추가) | Should | R1 | MOD-B 이지선 | gcal.js | 구현 | UT-B-29\~31 Pass |
 | INT-001 | 브라우저 카메라 API로 후면 카메라 영상을 받아 단말 안에서 처리하고, 영상·사진… | Must | R1 | MOD-A 이석환 | barcode.js (PR #44) | 구현 | 후면 카메라, 기기 안 처리 (코드 확인). 휴대폰 실측 필요 |
 | INT-002 | 바코드 인식 모듈은 EAN-13, EAN-8, UPC-A 형식의 번호를 문자열로 반환 | Must | R1 | MOD-A 이석환 | barcode.js (PR #44) | 구현 | CR-03 범위(EAN-13 13자리) 구현. IT-AC-002 Pass |
 | INT-003 | 공개 상품 DB를 HTTPS GET으로 조회하고, 5초 안에 응답이 없으면 실패로 처리 | Must | R2 | MOD-A 이석환 | - | R2 (CR-03) | 공개 DB 연동은 R2 |
@@ -133,6 +138,8 @@
 | INT-010 | 서버 API는 `/api/v1` 경로와 UTF-8 JSON을 사용하고 오류 응답에 … | Could | R2 | - | - | R2 | 범위 밖 |
 | INT-011 | 인증 API는 로그인 성공 시 만료 시간이 있는 Token을 발급 | Could | R2 | - | - | R2 | 범위 밖 |
 | INT-012 | 서버는 Web Push 표준으로 알림 제목, 내용, 이동 화면 주소를 보내야 한다. | Could | R2 | - | - | R2 | 범위 밖 |
+| INT-013 | .ics(RFC 5545)·구글 일정 추가 링크 (CR-05 추가) | Should | R1 | MOD-B 이지선 | gcal.js | 구현 | UT-B-32 Pass |
+| INT-014 | Google Identity Services·Calendar API v3 자동 동기화 (CR-05 추가) | Could | R2 | MOD-B 이지선 | gcal.js (기본 꺼짐) | R2 | 범위 밖 (R2) |
 
 ## 4. 비기능 요구사항
 
@@ -186,4 +193,5 @@
 | v1.0 | 11/29 | 요구사항 명세서의 실제 ID(SYS·FUN·DAT·INT·NFR) 기준으로 전면 정정, 모듈 할당·구현 근거·상태·Issue 연결 |
 | v1.1 | 12/6 | 바코드(PR #44) 반영, OCR R2 이월, 단위·통합·인수시험 결과 연결, "R2 이월" 상태 추가 |
 | v1.2 | 12/6 | CR-03·CR-04 승인 반영, FUN-055·DAT-013 추가, R1 Must 미완료 0건, MOD-C 업데이트(DAT-009·FUN-044 구현) |
-| v1.3 | 12/12 | CR-05: FUN-056\~059 추가(구현 후 등록, 시험 연결), 기준일 갱신 |
+| v1.3 | 12/12 | CR-05(구글 캘린더 연동) 반영: FUN-056·057, DAT-014, INT-013 구현(R1 Should), FUN-058·INT-014 R2 추가 (이지선) |
+| v1.4 | 12/12 | CR-06: 앱 개선에서 먼저 구현된 MOD-C 기능 3개를 FUN-059\~061로 등록(구현 후 등록, 시험 연결), 기준일·합계 갱신 (이정남) |

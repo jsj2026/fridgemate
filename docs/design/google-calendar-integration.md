@@ -1,5 +1,7 @@
 # 구글 캘린더 알림 연동 (js/gcal.js)
 
+> **범위 (CR-05, 2026-12-12):** 로그인 없는 일정 추가 링크·.ics와 시연 모드는 R1(FUN-056·057), 구글 계정 로그인 자동 동기화는 R2(FUN-058). 자세한 영향분석은 [CR-05 변경요청서](../requirements/change-request-cr-05.md).
+
 | 항목 | 내용 |
 | --- | --- |
 | 버전 | v1.1 (앱 1.4.0, 2026-12-10) · 로그인 입력창, 시연 모드 추가 |
@@ -26,7 +28,7 @@
   - 일정은 앱 안의 **가상 캘린더**(설정 `gcalDemoEvents`)에 만든다. 동기화 계산(plan)은 실제 모드와 같은 코드다.
   - 알림 시각이 이미 된(=임박) 일정이 새로 생기면 화면 위에 휴대폰 알림처럼 **가상 캘린더 알림 배너**가 내려온다. 누르면 목록 탭으로 이동.
   - [캘린더 보기]: 만든 일정과 🔔 알림 시각 목록, [🔔 가상 알림 보내기]: 지금 알림 시각이 된 일정을 다시 배너로 보여 줌.
-- 실제 모드: 클라이언트 ID가 있고 시연 모드를 끄면, 입력한 이메일을 `login_hint`로 넘겨 구글 로그인 창을 연다.
+- 실제 모드: 클라이언트 ID가 있고 시연 모드를 끄면, 입력한 이메일을 `login_hint`로 넘겨 구글 로그인 창을 연다. 이메일은 메모리에만 두고 **저장하지 않는다** (CR-05, NFR-SEC-003).
 
 ### 발표 영상 순서 (예시, 약 1분)
 1. 설정 → 시연용 데이터 불러오기 → 목록에서 임박 품목 확인
@@ -43,7 +45,7 @@
 - FridgeMate 일정 표시: `extendedProperties.private = { app: 'fridgemate', itemId }`
   → `privateExtendedProperty=app=fridgemate` 로 우리 일정만 조회해서 앱 식재료와 비교(추가·수정·삭제)한다. 그래서 일정 ID를 따로 저장하지 않는다.
 - 액세스 토큰은 메모리에만 둔다 (localStorage에 저장하지 않음).
-- 새로 쓰는 설정 칸 (`FM.store.saveSettings`): `gcalClientId`, `gcalLinked`, `gcalLastSync` → 인터페이스 정의서 DAT-008 에 추가 필요.
+- 새로 쓰는 설정 칸 (`FM.store.saveSettings`): `gcalClientId`, `gcalLinked`, `gcalLastSync`, `gcalDemo`, `gcalDemoEvents` → 인터페이스 정의서 데이터 형식과 요구사항 DAT-014에 반영 (CR-05). 이메일(`gcalEmail`)은 v1.4.2부터 저장하지 않고, 예전 값은 앱을 열 때·백업을 가져올 때 지운다.
 
 ## 4. 구글 클라우드 설정 (처음 한 번, 팀 대표 1명)
 

@@ -55,6 +55,6 @@
 | 대상 | 용도 |
 | --- | --- |
 | 기기 카메라 | 바코드 촬영 (https 또는 localhost에서만 동작). 10초 미인식·권한 거부 시 번호 직접 입력 |
-| 바코드 인식 OSS | **선정: ZXing** (@zxing/library 0.23.0, Apache-2.0, js/vendor/zxing/). 브라우저 내장 BarcodeDetector가 있으면 먼저 사용. 근거: [OSS 상세평가](../oss-evaluation/detailed-evaluation.md) OA-1, [ADR-003](../adr/ADR-003-oss-selection.md) |
+| 바코드 인식 OSS | **선정: ZXing** (@zxing/library 0.23.0, Apache-2.0, js/vendor/zxing/). 브라우저 내장 BarcodeDetector가 있으면 먼저 사용. 근거: [OSS 상세평가](../oss-evaluation/detailed-evaluation.md) OA-1, [ADR-001](../adr/ADR-001-barcode-decoder.md) |
 | OCR OSS | 후보: Tesseract.js (R2 예비평가) |
 | 상품 DB | R1: 앱 내장 가상 상품 DB `data/demo-products.json` 100개 (DAT-013, CR-03). R2: 공개·공공 DB (GS1 코리안넷, 식품안전나라 등, [향후 과제](../final/future-work.md)) |

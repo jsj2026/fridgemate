@@ -160,7 +160,7 @@ with sync_playwright() as p:
     q = parse_qs(urlparse(a_['href']).query).get('search_query', [''])[0]
     shot(page, 'ut-c-20-youtube')
     page.locator('#sheet-area [data-act="close"]').first.click()
-    rec('UT-C-20', 'UT-C', '레시피 상세 → 유튜브 요리 영상 검색 링크', 'FUN-056', '요리 이름으로 유튜브 검색, 새 탭(noopener)으로 열림',
+    rec('UT-C-20', 'UT-C', '레시피 상세 → 유튜브 요리 영상 검색 링크', 'FUN-059', '요리 이름으로 유튜브 검색, 새 탭(noopener)으로 열림',
         f'검색어="{q}", 새 탭={a_["target"]}, rel={a_["rel"]}',
         urlparse(a_['href']).netloc == 'www.youtube.com' and q == a_['name'] + ' 레시피' and a_['target'] == '_blank' and 'noopener' in a_['rel'])
     # 12/10: 완성 사진 칸 (사진이 있으면 표시, 못 불러오면 숨김)
@@ -169,7 +169,7 @@ with sync_playwright() as p:
     imgs = page.evaluate("[...document.querySelectorAll('#recipe-area .rc-photo')].map(i => ({alt: i.alt, shown: i.style.display !== 'none' && i.naturalWidth > 0}))")
     shot(page, 'ut-c-21-photo')
     ok = any(x['shown'] and '계란말이' in x['alt'] for x in imgs) and any((not x['shown']) and '계란말이' not in x['alt'] for x in imgs)
-    rec('UT-C-21', 'UT-C', '레시피 완성 사진 칸', 'FUN-056', '사진 있는 레시피는 표시, 사진 파일이 없으면 칸을 숨기고 이모지만',
+    rec('UT-C-21', 'UT-C', '레시피 완성 사진 칸', 'FUN-059', '사진 있는 레시피는 표시, 사진 파일이 없으면 칸을 숨기고 이모지만',
         ', '.join(f"{x['alt']}={'표시' if x['shown'] else '숨김'}" for x in imgs), ok)
     page.reload(); page.wait_for_load_state('networkidle')
 
@@ -212,7 +212,7 @@ with sync_playwright() as p:
     ver = page.inner_text('#list-area .app-ver') if page.locator('#list-area .app-ver').count() else ''
     js_ver = page.evaluate('FM.VERSION && FM.VERSION.number')
     sw_ok = page.evaluate("fetch('sw.js').then(r => r.text()).then(t => t.indexOf('fridgemate-v' + FM.VERSION.number) >= 0)")
-    rec('UT-C-22', 'UT-C', '목록 탭 맨 아래 앱 버전 표시', 'FUN-057', '목록 맨 아래에 "v버전 (날짜)", sw.js 저장소 이름과 같은 버전',
+    rec('UT-C-22', 'UT-C', '목록 탭 맨 아래 앱 버전 표시', 'FUN-060', '목록 맨 아래에 "v버전 (날짜)", sw.js 저장소 이름과 같은 버전',
         f'표시="{ver}", sw.js 일치={sw_ok}', bool(ver) and ('v' + str(js_ver)) in ver and sw_ok)
 
     # 12/10: 시연용 데이터 불러오기 (팀원 모두 같은 화면)
@@ -225,7 +225,7 @@ with sync_playwright() as p:
     got = page.evaluate("FM.store.getItems().map(i => i.name + ':' + FM.util.status(i.expiryDate, FM.store.getSettings().soonDays).key).sort().join(',')")
     hist = page.evaluate('FM.store.getHistory().length'); tab = page.evaluate('FM.currentTab()')
     exp = page.evaluate("FM.demo.SAMPLE.map(s => s.name + ':' + FM.util.status(FM.util.addDays(s.d), FM.store.getSettings().soonDays).key).sort().join(',')")
-    rec('UT-C-23', 'UT-C', '시연용 데이터 불러오기 (확인 후 교체)', 'FUN-058', '확인 창 → 기존 재료·이력 지우고 시연 재료 7개, 설정 유지, 목록 탭으로 이동',
+    rec('UT-C-23', 'UT-C', '시연용 데이터 불러오기 (확인 후 교체)', 'FUN-061', '확인 창 → 기존 재료·이력 지우고 시연 재료 7개, 설정 유지, 목록 탭으로 이동',
         f'재료={got}, 이력 {hist}건, 탭={tab}, 임박 기준일 유지={page.evaluate("FM.store.getSettings().soonDays") == soon_before}',
         got == exp and hist == 0 and tab == 'list' and '두부:today' in got)
 
@@ -434,6 +434,19 @@ with sync_playwright() as p:
         shot(pg, 'it-dep-02-offline')
         rec('IT-DEP-002', G, '인터넷 없이 앱 열기 → 목록 보기 → 직접 입력 등록', 'SYS-007, FUN-044',
             '오프라인 표시, 목록 표시, 등록 후 1건 늘어남', f'오프라인 표시={badge}, 목록 {n_items}건 → 등록 후 {after}건', badge and n_items > 0 and after == n_items + 1)
+        # IT-DEP-003 앱이 불러오는 파일이 모두 미리 저장 목록(APP_FILES)에 있는지 (ADR-004 보완책)
+        import re as _re
+        html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+        swt = open(os.path.join(ROOT, 'sw.js'), encoding='utf-8').read()
+        bct = open(os.path.join(ROOT, 'js', 'barcode.js'), encoding='utf-8').read()
+        app_files = set(_re.findall(r"'([^']+)'", swt.split('const APP_FILES = [')[1].split('];')[0]))
+        need = [u for u in _re.findall(r'(?:src|href)="([^"]+)"', html) if not u.startswith(('http', '#', 'data:'))]
+        need += _re.findall(r"const (?:ZXING_URL|DB_URL) = '([^']+)'", bct)
+        missing = sorted(set(need) - app_files)
+        zx_off = pg.evaluate("() => fetch('js/vendor/zxing/zxing-library-0.23.0.min.js').then(r => r.ok, () => false)")
+        rec('IT-DEP-003', G, '앱이 불러오는 파일이 모두 미리 저장 목록에 있음 + 오프라인 첫 사용 시 ZXing 사용 가능', 'SYS-007, FUN-044, ADR-001·004',
+            '누락 0건, 오프라인에서 ZXing 파일 열림', f'점검 파일 {len(set(need))}개, 누락 {missing or 0}, 오프라인 ZXing={zx_off}',
+            not missing and zx_off)
         ctx2.set_offline(False)
     except Exception as e:
         rec('IT-DEP-001', G, '앱 파일 미리 저장 (Service Worker 설치)', 'SYS-007, FUN-044', '설치 성공', f'오류: {e}', False)

@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.0 (2026-12-12, 앱 v1.4.1 · main `c12c745`) |
+| 버전 | v1.0 (2026-12-12, 앱 v1.4.3 · main `aa3aaef`) |
 | 작성 | 이지선·이석환·이정남 |
 | 저장소 | https://github.com/jsj2026/fridgemate (공개) |
 | 실행 | https://jsj2026.github.io/fridgemate/ |
@@ -14,25 +14,25 @@
 
 | 구분 | 선택 | 근거 |
 | --- | --- | --- |
-| 실행 형태 | 서버 없는 웹 앱(PWA), GitHub Pages 정적 배포 | [ADR-001](../adr/ADR-001-serverless-pwa.md) |
-| 언어·화면 | 순수 JavaScript, HTML, CSS (빌드 도구·프레임워크 없음) | [ADR-003](../adr/ADR-003-oss-selection.md) OA-3 |
-| 저장 | 브라우저 localStorage, 키 `fm.v1` 하나 (공통 저장소 `FM.store`만 접근) | [ADR-002](../adr/ADR-002-store-and-events.md) |
-| 오프라인 | Service Worker `sw.js` 직접 작성 (앱 파일 미리 저장) | ADR-003 OA-4 |
-| 바코드 | 브라우저 BarcodeDetector → 없으면 ZXing 0.23.0 (Apache-2.0) | ADR-003 OA-1 |
-| 상품 정보 | 앱 내장 가상 상품 DB 100개 | [ADR-004](../adr/ADR-004-barcode-demo-db.md) |
+| 실행 형태 | 서버 없는 웹 앱(PWA), GitHub Pages 정적 배포 | [ADR-006](../adr/ADR-006-serverless-pwa.md) |
+| 언어·화면 | 순수 JavaScript, HTML, CSS (빌드 도구·프레임워크 없음) | [ADR-003](../adr/ADR-003-ui-vanilla-js.md) |
+| 저장 | 브라우저 localStorage, 키 `fm.v1` 하나 (공통 저장소 `FM.store`만 접근) | [ADR-002](../adr/ADR-002-local-storage.md), [ADR-007](../adr/ADR-007-store-and-events.md) |
+| 오프라인 | Service Worker `sw.js` 직접 작성 (앱 파일 미리 저장) | [ADR-004](../adr/ADR-004-offline-service-worker.md) |
+| 바코드 | 브라우저 BarcodeDetector → 없으면 ZXing 0.23.0 (Apache-2.0) | [ADR-001](../adr/ADR-001-barcode-decoder.md) |
+| 상품 정보 | 앱 내장 가상 상품 DB 100개 | [ADR-008](../adr/ADR-008-barcode-demo-db.md) |
 | 시험 | Playwright(헤드리스 Chromium) 자동 시험 스크립트 | 결정 D-15 |
 
 ## 2. 파일 구성 (모듈·담당별)
 
 | 모듈 | 파일 | 줄 수 | 역할 | 주요 요구사항 | PR |
 | --- | --- | ---: | --- | --- | --- |
-| MOD-C 이정남 | `js/common/utils.js` | 149 | 이벤트 `FM.on/emit`, 모듈 등록 `FM.register`, 날짜·상태 판정 `FM.util.status`, 앱 버전 `FM.VERSION` | FUN-003·004·031 | #20, #50 |
+| MOD-C 이정남 | `js/common/utils.js` | 151 | 이벤트 `FM.on/emit`, 모듈 등록 `FM.register`, 날짜·상태 판정 `FM.util.status`, 앱 버전 `FM.VERSION` | FUN-003·004·031 | #20, #50 |
 | | `js/common/storage.js` | 289 | 공통 저장소 `FM.store` (저장·조회·검사·이력·설정·백업 함수) | DAT-001\~008, FUN-016 | #20, #46, #55 |
 | | `js/common/app.js` | 89 | 탭 전환, 모듈 시작, 날짜 변경·오프라인 감지, sw.js 등록 | FUN-031·044 | #20, #48 |
 | | `js/list.js` | 189 | 식재료 목록 (보관 위치 탭, 정렬·검색, 여러 개 선택, 버전 표시) | FUN-001\~006·030·057 | #20, #39, #50 |
 | | `js/recipe.js` | 209 | 레시피 추천 (임박 재료 우선, 다른 이름 맞추기, 보기 필터, 영상 링크·사진) | FUN-037\~040·056 | #21, #22, #48, #50 |
-| | `js/demo.js` | 68 | 시연용 데이터 불러오기 | FUN-058 | #51 |
-| | `sw.js` | 84 | 오프라인 실행 (앱 파일 캐시) | FUN-044 | #48 |
+| | `js/demo.js` | 68 | 시연용 데이터 불러오기 | FUN-061 | #51 |
+| | `sw.js` | 85 | 오프라인 실행 (앱 파일 캐시) | FUN-044 | #48 |
 | | `index.html`, `css/style.css`, `manifest.webmanifest` | 315 | 화면 틀, 공통 스타일, 홈 화면 설치 정보 | NFR-USA, NFR-PORT | #20 |
 | | `data/foods.js`, `data/recipes.js` | 1,104 | 품목 사전 204개, 레시피 42개 | DAT-009 | #48 |
 | MOD-A 이석환 | `js/register.js` | 201 | 등록 화면 (직접 입력, 바코드 결과 채우기, 빈 칸 강조, 단위 g·ml) | FUN-013\~016·055 | #44, #50 |
@@ -43,9 +43,10 @@
 | | `js/alert.js` | 173 | 임박 요약, 필터, 하루 1회 단말 알림 | FUN-032\~034 | #27, #39 |
 | | `js/settings.js` | 116 | 임박 기준일, 알림 켜기·끄기 | FUN-035·036 | #28 |
 | | `js/backup.js` | 179 | 백업 내보내기·가져오기 (합치기·덮어쓰기) | FUN-041\~043 | #29, #56 |
-| | `js/gcal.js` | 570 | 구글 캘린더 일정·알림 연동, 시연 모드 | FUN-059 | #52 |
-| 시험 | `tools/test/run_tests.py` | 492 | 단위(MOD-C)·통합·배포·인수 시험 48개 | – | #47 |
-| | `tools/test/run_tests_mod_b.py` | 529 | MOD-B 단위시험 28개 | – | #54 |
+| | `js/gcal.js` | 587 | 구글 캘린더 일정 추가·.ics, 시연 모드, (R2) 로그인 자동 동기화 | FUN-056\~058 | #52, #61 |
+| 시험 | `tools/test/run_tests.py` | 505 | 단위(MOD-C)·통합·배포·인수 시험 49개 | – | #47, #61 |
+| | `tools/test/run_tests_mod_a.py` | 363 | MOD-A 단위시험 23개 | – | #61 |
+| | `tools/test/run_tests_mod_b.py` | 593 | MOD-B 단위시험 33개 | – | #54, #61 |
 
 ## 3. 설계 원칙이 코드에 나타난 곳
 
@@ -117,3 +118,5 @@ util.status = function (expiryDate, soonDays) {
 | 1.3.0 | 12/10 | 단위 g·ml, 소비기한 직접 입력, 레시피 영상·사진, 버전 표시, 시연 데이터 (PR #50, #51) |
 | 1.4.0 | 12/10 | 구글 캘린더 알림 (PR #52) |
 | 1.4.1 | 12/10 | 결함 수정 DEF-B-01·02 (PR #55, #56) |
+| 1.4.2 | 12/12 | CR-05: 구글 캘린더 이메일 저장 제거, 로그인 연동은 R2 표시 (PR #61) |
+| 1.4.3 | 12/12 | ZXing 파일을 앱 설치 때 미리 저장 (DEF-02, PR #61) |
