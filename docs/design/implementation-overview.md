@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 버전 | v1.0 (2026-12-12, 앱 v1.4.1 · main `c12c745`) |
-| 작성 | 이정남 (통합 담당) |
+| 작성 | 이지선·이석환·이정남 |
 | 저장소 | https://github.com/jsj2026/fridgemate (공개) |
 | 실행 | https://jsj2026.github.io/fridgemate/ |
 | 관련 문서 | [체계 구성도](../architecture/system-configuration.md), [인터페이스 정의서](../architecture/interface-definition.md), [ADR](../adr/README.md), 모듈 설계서(이 폴더) |

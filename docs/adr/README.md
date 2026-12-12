@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 작성 | 이정남 (PO·통합 담당) |
+| 작성 | 이지선·이석환·이정남 |
 | 작성일 | 2026-12-12 |
 | 근거 | OSS 상세평가 후속 조치 F-5 ([detailed-evaluation.md](../oss-evaluation/detailed-evaluation.md) 5장), Issue #9 |
 
