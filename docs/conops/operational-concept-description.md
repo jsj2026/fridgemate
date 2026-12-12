@@ -1,13 +1,14 @@
 # FridgeMate 운용개념기술서 (Operational Concept Description, OCD)
 
 > 문서번호 FM-OCD-001 · v1.1 (최종 보완본) · 2026-12-12 · 냉장고팀 (v1.0 중간 제출본 2026-10-15)
+> 개발 단계: ② System Requirements Analysis — 운용개념 정의
 
 > **v1.1 최종 보완 요약** — 운용개념(누가·어디서·어떻게 쓰는가)은 그대로 유지하고, 구현 결과와 다른 곳만 고쳤다. 고친 곳에는 "(v1.1)"을 표시했다.
+>
 > - 바코드 상품 정보: 공개 상품 DB 조회 → **R1은 앱 내장 가상 상품 DB 100개**, 공개 DB 연동은 R2 (CR-03)
 > - 소비기한 촬영 인식(OCR): R1 Should → **R2 이월** (CR-04). 등록 화면은 "소비기한 직접 입력"으로 대체
 > - 단말 저장소: IndexedDB → **localStorage** (인터페이스 정의서 v1.0, OSS 평가 후속 조치 F-3)
 > - 앱 파일 오프라인 실행(Service Worker) 구현, 구글 캘린더 일정 알림 추가
-> 개발 단계: ② System Requirements Analysis — 운용개념 정의
 
 ## 문서 관리
 

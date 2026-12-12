@@ -1,12 +1,13 @@
 # FridgeMate Use Case 시나리오 및 Use Case Diagram
 
 > 문서번호 FM-UCS-001 · v1.1 (최종 보완본) · 2026-12-12 · 냉장고팀 (v1.0 중간 제출본 2026-10-15)
+> 개발 단계: Software Requirements Analysis — Use Case Model
 
 > **v1.1 최종 보완 요약** — Use Case와 시나리오 구성은 그대로 두고, 구현 결과와 다른 곳만 고쳤다. 고친 곳에는 "(v1.1)"을 표시했다.
+>
 > - USE-04 소비기한 촬영 인식(OCR): R1 → **R2 이월** (CR-04)
 > - USE-02 바코드 등록: 관련 Actor "공개 상품 DB" → **R1은 앱 내장 가상 상품 DB**, 공개 DB는 R2 (CR-03). 인식 형식은 R1 EAN-13
 > - 다이어그램 그림(svg)은 중간 제출본 그대로 둠. Release는 이 문서의 표가 기준
-> 개발 단계: Software Requirements Analysis — Use Case Model
 
 ## 문서관리 정보
 
