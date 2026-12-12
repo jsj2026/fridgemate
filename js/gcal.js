@@ -13,7 +13,13 @@
  *
  * 서버 없이 브라우저에서만 동작 (R1 원칙 유지). 액세스 토큰은 메모리에만 두고 저장하지 않는다.
  * 사용하는 설정 칸: gcalClientId(OAuth 클라이언트 ID), gcalLinked(연결 여부), gcalLastSync(마지막 동기화 시각),
- *                  gcalEmail(연결한 계정), gcalDemo(시연 모드 여부), gcalDemoEvents(시연용 가상 캘린더 일정)
+ *                  gcalDemo(시연 모드 여부), gcalDemoEvents(시연용 가상 캘린더 일정)
+ *
+ * 범위·개인정보 (CR-05, 12/12 이지선)
+ *   - R1: 로그인 없는 "캘린더에 추가" 링크·.ics 내려받기(FUN-056), 시연 모드 가상 캘린더(FUN-057)
+ *   - R2: 구글 계정 로그인(OAuth) 자동 동기화(FUN-058). 코드는 있지만 클라이언트 ID가 비어 있어 기본은 꺼져 있다.
+ *   - 연결할 때 입력한 이메일은 화면 표시와 로그인 힌트에만 쓰고 **저장하지 않는다** (NFR-SEC-003 개인정보 수집 0개).
+ *     예전 버전이 저장한 gcalEmail 은 앱을 열 때와 백업을 가져올 때 지운다.
  *
  * 시연 모드 (클라이언트 ID가 없을 때 기본)
  *   실제 구글 로그인 없이 가상으로 연결하고, 일정은 앱 안의 가상 캘린더에 만든다.
@@ -42,6 +48,7 @@
   let message = '';
   let syncTimer = null;
   let lastSoonDays = null;
+  let account = '';          // 연결한 계정 이메일 — 메모리에만 (저장 안 함, NFR-SEC-003)
 
   const esc = function (s) { return FM.util.escape(s); };
 
@@ -145,7 +152,7 @@
       return new Promise(function (resolve, reject) {
         if (!tokenClient || tokenClientId !== id) {
           tokenClientId = id;
-          const hint = settings().gcalEmail;
+          const hint = account;
           tokenClient = google.accounts.oauth2.initTokenClient(Object.assign(
             { client_id: id, scope: SCOPE, callback: function () {} }, hint ? { login_hint: hint } : {}));
         }
@@ -278,7 +285,8 @@
         '<div class="gcal-login-head"><span class="gcal-logo" aria-hidden="true">📅</span>' +
           '<div><h3>구글 캘린더 연결</h3><small>FridgeMate 임박 알림을 내 캘린더로 받아요</small></div></div>' +
         '<label class="field"><span>구글 계정 (이메일)</span>' +
-          '<input class="input" id="gcal-email" type="email" autocomplete="email" placeholder="example@gmail.com" value="' + esc(st.gcalEmail || '') + '"></label>' +
+          '<input class="input" id="gcal-email" type="email" autocomplete="email" placeholder="example@gmail.com" value="' + esc(account) + '"></label>' +
+        '<p class="setting-help">이메일은 이번 연결에만 쓰고 기기에 저장하지 않아요.</p>' +
         '<label class="gcal-mode"><input type="checkbox" id="gcal-demo"' + (id ? '' : ' checked disabled') + '> ' +
           '<b>시연 모드</b> <small>실제 구글 로그인 없이 가상으로 연결하고, 앱 안의 가상 캘린더로 알림을 보여 줘요.</small></label>' +
         (id ? '' : '<p class="setting-help">OAuth 클라이언트 ID가 아직 없어서 시연 모드로만 연결돼요. (실제 연동: docs/design/google-calendar-integration.md)</p>') +
@@ -297,7 +305,8 @@
       const demo = sheet.querySelector('#gcal-demo').checked;
       const btn = this;
       btn.disabled = true; btn.textContent = demo ? '연결 중…' : '구글 로그인 창 여는 중…';
-      FM.store.saveSettings({ gcalEmail: v, gcalDemo: demo });
+      account = v;                                   // 저장하지 않음 (NFR-SEC-003)
+      FM.store.saveSettings({ gcalDemo: demo });
       const login = demo
         ? new Promise(function (r) { setTimeout(r, 1200); })      // 가상 로그인
         : signIn('consent');
@@ -417,7 +426,7 @@
           '<div><b>' + esc(e.summary) + '</b><small>🔔 ' + esc(reminderTimes(e).join(' · ')) + '</small></div></li>';
       }).join('') : '<li><div>일정이 없어요.</div></li>';
       FM.util.openSheet(
-        '<h3>📅 ' + esc(settings().gcalEmail || '내 캘린더') + (isDemo() ? ' <small class="gcal-tag">시연</small>' : '') + '</h3>' +
+        '<h3>📅 ' + esc(account || '내 캘린더') + (isDemo() ? ' <small class="gcal-tag">시연</small>' : '') + '</h3>' +
         '<p class="setting-help">FridgeMate가 만든 일정 ' + evs.length + '개 · 🔔 알림 시각</p>' +
         '<ul class="gcal-cal">' + rows + '</ul>' +
         '<button type="button" class="btn block" id="gcal-cal-close">닫기</button>');
@@ -487,7 +496,7 @@
     const days = st.soonDays || 3;
 
     let status;
-    const who = st.gcalEmail ? st.gcalEmail + ' · ' : '';
+    const who = account ? account + ' · ' : '';
     if (!linked) status = '연결 안 됨';
     else if (isDemo()) status = who + '연결됨 (시연 모드) · 바뀌면 자동으로 반영돼요';
     else if (busy) status = '동기화 중…';
@@ -520,6 +529,7 @@
           '<details class="gcal-adv"><summary>실제 연동 설정 · OAuth 클라이언트 ID ' + (id ? '(입력됨)' : '(없음 → 시연 모드)') + '</summary>' +
             '<input class="input" id="gcal-client" placeholder="xxxx.apps.googleusercontent.com" value="' + esc(st.gcalClientId || '') + '">' +
             '<p class="setting-help">구글 클라우드 콘솔에서 만든 "웹 애플리케이션" 클라이언트 ID예요. 만드는 방법은 docs/design/google-calendar-integration.md 를 보세요.</p>' +
+            '<p class="setting-warn">실제 구글 로그인 연동은 R2 예정 기능이에요(CR-05). 지금은 시험용으로만 써 주세요.</p>' +
           '</details>') +
       '</div>';
 
@@ -552,7 +562,14 @@
     });
   }
 
+  /* 예전 버전(v1.4.0~1.4.1)이 저장한 이메일 지우기 — 백업 파일로 다시 들어와도 지운다 */
+  function purgeEmail(s) {
+    if (s && s.gcalEmail !== undefined) FM.store.saveSettings({ gcalEmail: undefined });
+  }
+
   function init() {
+    purgeEmail(settings());
+    FM.on('settings:changed', purgeEmail);
     lastSoonDays = settings().soonDays;
     // 식재료가 바뀌면 캘린더에도 반영
     FM.on('items:changed', function () { if (settings().gcalLinked) scheduleSync(); });

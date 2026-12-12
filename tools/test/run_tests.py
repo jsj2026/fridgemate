@@ -434,6 +434,19 @@ with sync_playwright() as p:
         shot(pg, 'it-dep-02-offline')
         rec('IT-DEP-002', G, '인터넷 없이 앱 열기 → 목록 보기 → 직접 입력 등록', 'SYS-007, FUN-044',
             '오프라인 표시, 목록 표시, 등록 후 1건 늘어남', f'오프라인 표시={badge}, 목록 {n_items}건 → 등록 후 {after}건', badge and n_items > 0 and after == n_items + 1)
+        # IT-DEP-003 앱이 불러오는 파일이 모두 미리 저장 목록(APP_FILES)에 있는지 (ADR-004 보완책)
+        import re as _re
+        html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+        swt = open(os.path.join(ROOT, 'sw.js'), encoding='utf-8').read()
+        bct = open(os.path.join(ROOT, 'js', 'barcode.js'), encoding='utf-8').read()
+        app_files = set(_re.findall(r"'([^']+)'", swt.split('const APP_FILES = [')[1].split('];')[0]))
+        need = [u for u in _re.findall(r'(?:src|href)="([^"]+)"', html) if not u.startswith(('http', '#', 'data:'))]
+        need += _re.findall(r"const (?:ZXING_URL|DB_URL) = '([^']+)'", bct)
+        missing = sorted(set(need) - app_files)
+        zx_off = pg.evaluate("() => fetch('js/vendor/zxing/zxing-library-0.23.0.min.js').then(r => r.ok, () => false)")
+        rec('IT-DEP-003', G, '앱이 불러오는 파일이 모두 미리 저장 목록에 있음 + 오프라인 첫 사용 시 ZXing 사용 가능', 'SYS-007, FUN-044, ADR-001·004',
+            '누락 0건, 오프라인에서 ZXing 파일 열림', f'점검 파일 {len(set(need))}개, 누락 {missing or 0}, 오프라인 ZXing={zx_off}',
+            not missing and zx_off)
         ctx2.set_offline(False)
     except Exception as e:
         rec('IT-DEP-001', G, '앱 파일 미리 저장 (Service Worker 설치)', 'SYS-007, FUN-044', '설치 성공', f'오류: {e}', False)
