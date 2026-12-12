@@ -160,7 +160,7 @@ with sync_playwright() as p:
     q = parse_qs(urlparse(a_['href']).query).get('search_query', [''])[0]
     shot(page, 'ut-c-20-youtube')
     page.locator('#sheet-area [data-act="close"]').first.click()
-    rec('UT-C-20', 'UT-C', '레시피 상세 → 유튜브 요리 영상 검색 링크', 'FUN-039 (보완)', '요리 이름으로 유튜브 검색, 새 탭(noopener)으로 열림',
+    rec('UT-C-20', 'UT-C', '레시피 상세 → 유튜브 요리 영상 검색 링크', 'FUN-059', '요리 이름으로 유튜브 검색, 새 탭(noopener)으로 열림',
         f'검색어="{q}", 새 탭={a_["target"]}, rel={a_["rel"]}',
         urlparse(a_['href']).netloc == 'www.youtube.com' and q == a_['name'] + ' 레시피' and a_['target'] == '_blank' and 'noopener' in a_['rel'])
     # 12/10: 완성 사진 칸 (사진이 있으면 표시, 못 불러오면 숨김)
@@ -169,7 +169,7 @@ with sync_playwright() as p:
     imgs = page.evaluate("[...document.querySelectorAll('#recipe-area .rc-photo')].map(i => ({alt: i.alt, shown: i.style.display !== 'none' && i.naturalWidth > 0}))")
     shot(page, 'ut-c-21-photo')
     ok = any(x['shown'] and '계란말이' in x['alt'] for x in imgs) and any((not x['shown']) and '계란말이' not in x['alt'] for x in imgs)
-    rec('UT-C-21', 'UT-C', '레시피 완성 사진 칸', 'FUN-039 (보완)', '사진 있는 레시피는 표시, 사진 파일이 없으면 칸을 숨기고 이모지만',
+    rec('UT-C-21', 'UT-C', '레시피 완성 사진 칸', 'FUN-059', '사진 있는 레시피는 표시, 사진 파일이 없으면 칸을 숨기고 이모지만',
         ', '.join(f"{x['alt']}={'표시' if x['shown'] else '숨김'}" for x in imgs), ok)
     page.reload(); page.wait_for_load_state('networkidle')
 
@@ -212,7 +212,7 @@ with sync_playwright() as p:
     ver = page.inner_text('#list-area .app-ver') if page.locator('#list-area .app-ver').count() else ''
     js_ver = page.evaluate('FM.VERSION && FM.VERSION.number')
     sw_ok = page.evaluate("fetch('sw.js').then(r => r.text()).then(t => t.indexOf('fridgemate-v' + FM.VERSION.number) >= 0)")
-    rec('UT-C-22', 'UT-C', '목록 탭 맨 아래 앱 버전 표시', '-', '목록 맨 아래에 "v버전 (날짜)", sw.js 저장소 이름과 같은 버전',
+    rec('UT-C-22', 'UT-C', '목록 탭 맨 아래 앱 버전 표시', 'FUN-060', '목록 맨 아래에 "v버전 (날짜)", sw.js 저장소 이름과 같은 버전',
         f'표시="{ver}", sw.js 일치={sw_ok}', bool(ver) and ('v' + str(js_ver)) in ver and sw_ok)
 
     # 12/10: 시연용 데이터 불러오기 (팀원 모두 같은 화면)
@@ -225,7 +225,7 @@ with sync_playwright() as p:
     got = page.evaluate("FM.store.getItems().map(i => i.name + ':' + FM.util.status(i.expiryDate, FM.store.getSettings().soonDays).key).sort().join(',')")
     hist = page.evaluate('FM.store.getHistory().length'); tab = page.evaluate('FM.currentTab()')
     exp = page.evaluate("FM.demo.SAMPLE.map(s => s.name + ':' + FM.util.status(FM.util.addDays(s.d), FM.store.getSettings().soonDays).key).sort().join(',')")
-    rec('UT-C-23', 'UT-C', '시연용 데이터 불러오기 (확인 후 교체)', '-', '확인 창 → 기존 재료·이력 지우고 시연 재료 7개, 설정 유지, 목록 탭으로 이동',
+    rec('UT-C-23', 'UT-C', '시연용 데이터 불러오기 (확인 후 교체)', 'FUN-061', '확인 창 → 기존 재료·이력 지우고 시연 재료 7개, 설정 유지, 목록 탭으로 이동',
         f'재료={got}, 이력 {hist}건, 탭={tab}, 임박 기준일 유지={page.evaluate("FM.store.getSettings().soonDays") == soon_before}',
         got == exp and hist == 0 and tab == 'list' and '두부:today' in got)
 
