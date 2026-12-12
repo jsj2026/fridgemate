@@ -2,11 +2,11 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.4 |
+| 버전 | v1.5 |
 | 관리 | 이정남 (통합 담당) |
 | 기준 문서 | [시스템·소프트웨어 요구사항 명세서](../requirements/system-software-requirements-specification.md) v1.4 (SYS 17, FUN 61, DAT 14, INT 14, NFR 37) |
 | 함께 보는 문서 | [인터페이스 정의서](../architecture/interface-definition.md), [통합 시험 기록](../integration/integration-test-record.md) |
-| 기준일 | 2026-12-12 (main `aa3aaef`, 앱 v1.4.3). 이전 기준일 12/6 (main `39fbc10`) |
+| 기준일 | 2026-12-12 (앱 v1.5.0, PR #63). 이전 기준일 12/6 (main `39fbc10`) |
 
 요구사항마다 할당 모듈, 구현 근거(파일·PR), 현재 상태, 검증 계획을 연결한다. 최종보고서의 Final RTM은 이 표에 단위·통합·수락 시험 결과를 채워 완성한다.
 
@@ -18,7 +18,7 @@
 
 | 구현 | 부분 | 미구현 | R2 이월 | 합계 |
 | --- | --- | --- | --- | --- |
-| 58 | 3 | 2 | 7 | 70 |
+| 63 | 0 | 0 | 7 | 70 |
 
 11/29 대비: 바코드(PR #44)와 MOD-C 업데이트(12/6: 품목 사전 204개, 오프라인 실행)로 구현 40 → 51. 변경요청 CR-03(바코드 R1 범위: 내장 가상 DB·EAN-13, 공개 DB 연동은 R2)과 CR-04(OCR R2 이월)를 PO가 12/6 승인했다. 공개 DB 연동 INT-003·004는 R1 집계에서 빠지고, 구현 중 생긴 FUN-055·DAT-013이 추가되었다.
 
@@ -26,7 +26,7 @@
 - v1.3 CR-05 (이지선): 구글 캘린더 — FUN-056·057, DAT-014, INT-013 (R1), FUN-058·INT-014 (R2). 이메일 저장 문제(NFR-SEC-003)도 함께 수정
 - v1.4 CR-06 (이정남): 레시피 영상·사진, 버전 표시, 시연 데이터 — FUN-059\~061 (R1 Could)
 
-**R1 Must 미완료: 0건 (Trace Gap 0).** 남은 미구현 2건(FUN-011·012)과 부분 3건은 모두 Should이며 최종보고서에 사유를 기록한다.
+**R1 미완료: 0건 (Must·Should 모두, Trace Gap 0).** v1.5.0(12/12, 이지선)에서 남아 있던 Should 미구현 2건(FUN-011·012)과 부분 3건(FUN-014·015, DAT-007)을 구현하고 단위시험으로 확인했다. R1 대상은 CR-05로 추가된 4건(FUN-056·057, DAT-014, INT-013)과 CR-06으로 추가된 3건(FUN-059\~061)을 합쳐 70건이다. R2 이월 7건은 CR-03·04로 승인된 범위 조정이다.
 
 ## 2. 시스템 요구사항 → 모듈 할당
 
@@ -61,12 +61,12 @@
 | FUN-008 | 인식한 바코드로 상품 정보 캐시와 공개 상품 DB를 차례로 조회하여 상품명과 분류를… | Must | R1 | MOD-A 이석환 | barcode.js, data/demo-products.json (PR #44) | 구현 | CR-03 범위(내장 가상 DB) 구현. IT-AC-003 Pass |
 | FUN-009 | 바코드가 10초 동안 인식되지 않거나 카메라 권한이 거부되면 바코드 번호 직접 입력… | Must | R1 | MOD-A 이석환 | barcode.js (PR #44) | 구현 | IT-AC-001 Pass (카메라 없음 → 번호 직접 입력) |
 | FUN-010 | 공개 상품 DB에 상품 정보가 없거나 5초 안에 응답이 없으면 상품명 직접 입력으로… | Must | R1 | MOD-A 이석환 | barcode.js, register.js (PR #44) | 구현 | IT-AC-005\~008 Pass |
-| FUN-011 | 사용자가 입력한 상품명을 바코드와 함께 단말에 저장하여 같은 바코드의 다음 스캔에서… | Should | R1 | MOD-A 이석환 | - | 미구현 | Should. 입력한 상품명 저장 없음 → R2 후보 |
-| FUN-012 | 같은 바코드의 미처리 식재료가 있으면 "새로 추가"와 "수량 더하기" 중 하나를 사… | Should | R1 | MOD-A 이석환 | - | 미구현 | Should. 같은 바코드 중복 확인 없음 → R2 후보 |
+| FUN-011 | 사용자가 입력한 상품명을 바코드와 함께 단말에 저장하여 같은 바코드의 다음 스캔에서… | Should | R1 | MOD-A 이석환 | register.js `rememberName`·`applyBarcode`, storage.js `saveProduct`/`getProduct` (v1.5.0) | 구현 | UT-A-27 Pass (12/12) |
+| FUN-012 | 같은 바코드의 미처리 식재료가 있으면 "새로 추가"와 "수량 더하기" 중 하나를 사… | Should | R1 | MOD-A 이석환 | register.js `askSameBarcode` (v1.5.0) | 구현 | UT-A-28·29·30 Pass (12/12) |
 | FUN-055 | 바코드 조회 결과의 빈 칸은 빈칸으로 두고 강조, 이전 상품 값 재사용 금지 (CR-03 추가) | Should | R1 | MOD-A 이석환 | register.js (PR #44) | 구현 | IT-AC-005·008 Pass |
 | FUN-013 | 바코드 없이 품목명, 수량, 단위, 보관 위치, 소비기한을 입력하여 식재료를 등록할 수 | Must | R1 | MOD-A 이석환 | register.js 기본 폼 (PR #20) | 구현 | IT-AC-006, AT-01 Pass |
-| FUN-014 | 품목명 입력 시 내장 품목 사전에서 일치하는 품목을 최대 5개 자동완성으로 제안 | Should | R1 | MOD-A 이석환 | register.js | 부분 | #35와 함께 보완 |
-| FUN-015 | 선택한 품목 분류의 권장 보관기간으로 소비기한 기본값과 기본 보관 위치를 채워야 한다. | Should | R1 | MOD-A 이석환 | register.js | 부분 | #35와 함께 보완 |
+| FUN-014 | 품목명 입력 시 내장 품목 사전에서 일치하는 품목을 최대 5개 자동완성으로 제안 | Should | R1 | MOD-A 이석환 | register.js 제안 목록 `suggest` 최대 5개 (v1.5.0) | 구현 | UT-A-23·24 Pass (12/12) |
+| FUN-015 | 선택한 품목 분류의 권장 보관기간으로 소비기한 기본값과 기본 보관 위치를 채워야 한다. | Should | R1 | MOD-A 이석환 | register.js 분류 선택·`categoryDefault`·`applyDefaults` (v1.5.0) | 구현 | UT-A-14·24·25·26 Pass (12/12) |
 | FUN-016 | 품목명·수량·보관 위치·소비기한 중 하나라도 비어 있거나 수량이 0 이하이면 저장하… | Must | R1 | MOD-C 이정남 | storage.js validate (PR #20) | 구현 | UT-C-04, IT-AC-005 Pass |
 | FUN-017 | 카메라 촬영 또는 단말 사진 선택으로 소비기한 이미지를 입력받아야 한다. | Should | R1 | MOD-A 이석환 | ocr.js (빈 틀) | R2 이월 | CR-04 승인 (PO, 12/6). 버튼은 "준비 중" 안내 (IT-AC-009) |
 | FUN-018 | 브라우저 안에서 동작하는 OCR 엔진으로 이미지의 숫자와 날짜 구분 문자를 인식 | Should | R1 | MOD-A 이석환 | ocr.js (빈 틀) | R2 이월 | CR-04 승인 (PO, 12/6). 버튼은 "준비 중" 안내 (IT-AC-009) |
@@ -118,7 +118,7 @@
 | DAT-004 | quantity는 0보다 큰 숫자여야 하며, 처리로 0이 되면 해당 식재료를 소비 … | Should | R1 | MOD-C 이정남 | storage.js (PR #20) | 구현 | 인터페이스 정의서 v1.0 4장 |
 | DAT-005 | 처리 이력 레코드는 historyId, itemId, name, type(소비·폐기… | Must | R1 | MOD-C 이정남 | storage.js (PR #20) | 구현 | 인터페이스 정의서 v1.0 4장 |
 | DAT-006 | 상품 정보 캐시는 barcode, name, category, source, fet… | Should | R1 | MOD-C 이정남 | storage.js (PR #20) | 구현 | 인터페이스 정의서 v1.0 4장 |
-| DAT-007 | 외부 데이터(상품 정보·레시피)는 출처명을 함께 저장하고 화면에 표시 | Should | R1 | MOD-C 이정남 | recipe.js 출처 표시 / 상품 source | 부분 | 상품 출처 표시는 #35 이후 |
+| DAT-007 | 외부 데이터(상품 정보·레시피)는 출처명을 함께 저장하고 화면에 표시 | Should | R1 | MOD-C 이정남 | recipe.js 출처 표시, barcode.js·storage.js 상품 `source` 저장, process.js 상세 표시 (v1.5.0) | 구현 | UT-A-31 Pass (상품 출처, 12/12). 레시피 출처는 레시피 상세 화면 하단 "출처:" 표시(recipe.js 189행)로 확인 |
 | DAT-008 | 설정 레코드는 임박 기준일, 단말 알림 사용 여부, 마지막 알림 표시일을 포함 | Should | R1 | MOD-C 이정남 | storage.js settings | 구현 | IT-BC-004 Pass |
 | DAT-009 | 내장 데이터셋은 품목 사전 200개 이상(품목명·분류·권장 보관기간·기본 보관 위치… | Should | R1 | MOD-C 이정남 | data/foods.js (204개), data/recipes.js (42개) | 구현 | UT-C-19 Pass (12/6 품목 사전 35 → 204개) |
 | DAT-010 | 백업 파일은 schemaVersion, exportedAt, items, histo… | Should | R1 | MOD-B 이지선 | storage.js exportAll / backup.js | 구현 | UT 예정 |
@@ -195,3 +195,4 @@
 | v1.2 | 12/6 | CR-03·CR-04 승인 반영, FUN-055·DAT-013 추가, R1 Must 미완료 0건, MOD-C 업데이트(DAT-009·FUN-044 구현) |
 | v1.3 | 12/12 | CR-05(구글 캘린더 연동) 반영: FUN-056·057, DAT-014, INT-013 구현(R1 Should), FUN-058·INT-014 R2 추가 (이지선) |
 | v1.4 | 12/12 | CR-06: 앱 개선에서 먼저 구현된 MOD-C 기능 3개를 FUN-059\~061로 등록(구현 후 등록, 시험 연결), 기준일·합계 갱신 (이정남) |
+| v1.5 | 12/12 | 앱 v1.5.0: FUN-011·012 미구현 → 구현, FUN-014·015·DAT-007 부분 → 구현, 현황 재집계(R1 70건 중 구현 63·R2 이월 7) (이지선, 역할 조정 / #62 내용과 합침 이정남) |

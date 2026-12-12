@@ -3,17 +3,17 @@
 | 항목 | 내용 |
 | --- | --- |
 | 문서 ID | LITE-05B |
-| 버전 | v1.1 (CR-05 구글 캘린더 연동 시험 추가) |
-| 모듈 | MOD-B 처리(`js/process.js`), 임박 요약·알림(`js/alert.js`), 설정(`js/settings.js`), 백업·복원(`js/backup.js`) |
+| 버전 | v1.2 (v1.5.0 시험 추가, LITE-05B 필수 항목 보완) |
+| 모듈 | MOD-B 처리(`js/process.js`), 임박 요약·알림(`js/alert.js`), 설정(`js/settings.js`), 백업·복원(`js/backup.js`), 구글 캘린더(`js/gcal.js`) |
 | 담당 / 시험 | 이지선 |
-| 기준 문서 | [MOD-B 설계서](../design/module-notify-backup.md), [인터페이스 정의서 v1.1](../architecture/interface-definition.md), [요구사항 명세서 v1.2](../requirements/system-software-requirements-specification.md) |
-| 결과 | **32 / 32 Pass** — 1차 26/28, 결함 DEF-B-01·DEF-B-02 수정 후 재시험 Pass, CR-05 캘린더 시험 UT-B-29\~32 Pass |
+| 기준 문서 | [MOD-B 설계서](../design/module-notify-backup.md), [인터페이스 정의서 v1.1](../architecture/interface-definition.md), [요구사항 명세서 v1.3](../requirements/system-software-requirements-specification.md) |
+| 결과 | **33 / 33 Pass** — 1차 26/28, 결함 DEF-B-01·DEF-B-02 수정 후 재시험 Pass, CR-05 캘린더 시험 UT-B-29\~32, v1.5.0 UT-B-33 Pass |
 
 ## 1. 시험 환경
 
 | 항목 | 내용 |
 | --- | --- |
-| 시험 대상 | 1차: main `b7584ee` (PR #49 머지 후) / 재시험: main `1e0a4f6` (PR #55, DEF-B-02) + PR #56 (DEF-B-01) / UT-B-29\~32: main `c12c745` + CR-05 수정(gcal.js, v1.4.2) |
+| 시험 대상 | 1차: main `b7584ee` (PR #49 머지 후) / 재시험: main `1e0a4f6` (PR #55, DEF-B-02) + PR #56 (DEF-B-01) / UT-B-29\~32: main `c12c745` + CR-05 수정(gcal.js, v1.4.2) / UT-B-33·전체 재시험: main `aa3aaef` + v1.5.0 작업본 (12/12) |
 | 시험일 | 2026-12-10 |
 | 시험 도구 | Playwright + Chromium (헤드리스), 화면 크기 390×844 (스마트폰 크기), 시간대 Asia/Seoul |
 | 실행 방법 | `python tools/test/run_tests_mod_b.py <앱 폴더> <결과 폴더>` — 로컬 서버를 띄우고 MOD-B 함수와 화면을 직접 조작해 결과·화면을 저장 |
@@ -82,6 +82,7 @@
 | UT-B-30 | 예전 버전(v1.4.0\~1.4.1)이 저장한 이메일 → 앱을 열면 삭제 | DAT-014, NFR-SEC-003 | localStorage에서 이메일 사라짐 | 남아 있음=False | **Pass** |
 | UT-B-31 | 이메일이 든 예전 백업 가져오기 → 저장 안 됨 | DAT-014, FUN-042 | 가져오기 성공, 이메일 없음 | 합치기 완료, 남아 있음=False | **Pass** |
 | UT-B-32 | 로그인 없이 "캘린더에 추가" 링크와 .ics 내려받기 | FUN-056, INT-013 | 링크 = calendar.google.com TEMPLATE / .ics 일정 1개(기한 지난 햄 제외) | 링크 TEMPLATE·우유, fridgemate-2026-12-12.ics 일정 1개, 햄 없음 | **Pass** |
+| UT-B-33 | .ics 긴 줄 접기 (한글 포함 75바이트 이하) | INT-013, RFC 5545 3.1 | 모든 줄 75바이트 이하, 펼치면 SUMMARY에 품목명 그대로 | 최대 75바이트, 초과 0줄, 펼친 SUMMARY에 품목명=True | **Pass** |
 
 UT-B-29\~31은 수정 전 코드(main `c12c745`)에서 실행하면 Fail이 나와, 이메일 저장 문제를 실제로 잡아내는 시험임을 확인했다.
 
@@ -121,9 +122,52 @@ UT-B-29\~31은 수정 전 코드(main `c12c745`)에서 실행하면 Fail이 나�
 
 ## 6. 결론
 
-MOD-B 단위시험 32건이 모두 Pass다(1차 26건 Pass, 결함 2건 수정 후 재시험 Pass, CR-05 캘린더 시험 4건 Pass). 처리·알림·설정·백업 기능(FUN-025\~036, FUN-041\~043)이 설계서와 요구사항대로 동작하고, 시험 중 자바스크립트 오류는 0건이다. 실제 휴대폰 알림 표시와 카메라 동작은 헤드리스 시험 범위 밖이라 휴대폰 실측(12/16)에서 확인한다.
+MOD-B 단위시험 33건이 모두 Pass다(1차 26건 Pass, 결함 2건 수정 후 재시험 Pass, CR-05 캘린더 시험 4건, v1.5.0 `.ics` 줄 접기 1건). 처리·알림·설정·백업·캘린더 기능(FUN-025\~036, FUN-041\~043, FUN-056·057)이 설계서와 요구사항대로 동작하고, 시험 중 자바스크립트 오류는 0건이다. 실제 휴대폰 알림 표시는 헤드리스 시험 범위 밖이라 휴대폰 실측(12/16)에서 확인한다.
 
-## 7. 변경 이력
+## 7. Module Release Note (MOD-B)
+
+| 항목 | 내용 |
+| --- | --- |
+| 모듈 버전 | MOD-B R1 (앱 v1.5.0, 2026-12-12) |
+| 포함 파일 | `js/process.js`(소비·폐기·일부 사용·다시 넣기·여러 개 처리·수정·삭제), `js/alert.js`(임박 요약·필터·브라우저 알림), `js/settings.js`(임박 기준일·알림), `js/backup.js`(JSON 내보내기·가져오기), `js/gcal.js`(구글 캘린더 링크·`.ics`·시연 모드) |
+| ICD 버전 | 인터페이스 정의서 v1.3 이후 (CR-05 캘린더 설정 칸, 재료 `source` 칸 표시) |
+| 변경 이력 | 11/12 최초 구현(PR #26\~29) → 12/2 일부 사용 후 다시 넣기(이석환) → 12/10 DEF-B-01 수정(PR #56) → 12/10 구글 캘린더(PR #52) → 12/12 CR-05 이메일 저장 제거(v1.4.2) → 12/12 v1.5.0 `.ics` 줄 접기, 상세 화면 정보 출처 표시 |
+| Known Issue | ① 정해진 시각 푸시 알림은 R2 (앱이 열려 있을 때만 알림) ② 구글 로그인 자동 동기화(FUN-058)는 R2 — R1은 시연 모드 ③ 휴대폰 알림 표시 실측 전 |
+| 결함 | DEF-B-01·02 종료, 미해결 0건 |
+
+## 8. Dependency List (MOD-B)
+
+| 이름 | 버전 | 라이선스 | 사용 위치 | 사용 방식 |
+| --- | --- | --- | --- | --- |
+| 외부 OSS 라이브러리 | 없음 | - | - | MOD-B는 브라우저 표준 API만 사용 |
+| Notification API, Service Worker `showNotification` | 웹 표준 | - | alert.js | 임박 알림 (권한 허용 시) |
+| Blob·URL, `TextEncoder` | 웹 표준 | - | backup.js, gcal.js | 백업 JSON·`.ics` 파일 만들기, `.ics` 줄 접기 바이트 계산 |
+| Google Calendar 일정 추가 링크 | 외부 서비스 (Google 약관) | - | gcal.js | 사용자가 누를 때만 새 창. 앱이 데이터를 보내지 않음 |
+| Google Identity Services, Calendar API | 외부 서비스 (Google 약관) | - | gcal.js 고급 설정 | **R2 기능, 기본 꺼짐**(CR-05). R1에서는 시연 모드만 사용 |
+| (시험 도구) Playwright | - | Apache-2.0 | `tools/test/run_tests_mod_b.py` | 시험에만 사용 |
+
+## 9. 실행 방법
+
+| 목적 | 방법 |
+| --- | --- |
+| 앱 실행 | 저장소 폴더에서 `python -m http.server 8000` → `http://localhost:8000` (또는 https://jsj2026.github.io/fridgemate/) |
+| MOD-B 기능 확인 | 목록 탭 재료 누르기 → 소비·폐기·수정, 목록 위 요약 칸 → 임박 필터, 설정 탭 → 기준일·알림·백업·구글 캘린더 |
+| 단위시험 | `pip install playwright pillow` → `playwright install chromium` → `python tools/test/run_tests_mod_b.py . out/b` (34개 = 33 + 환경 점검) |
+
+## 10. 검토 기록 (AI 독립 검토 + 사람 확인)
+
+| REV | 대상 | 지적 | Severity | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- |
+| REV-B-01 | gcal.js (PR #52) | AI가 만든 기능이 변경 요청·영향분석 없이 들어감 (범위 밖: 구글 로그인 연동) | Major (절차) | CR-05 작성·승인, 로그인 연동은 R2·기본 꺼짐 | Closed |
+| REV-B-02 | gcal.js | `.ics` 75바이트 줄 접기(RFC 5545 3.1) 없음 → 긴 한글 이름에서 일부 캘린더 앱이 거부할 수 있음 | Minor | v1.5.0 `fold()` 추가, UT-B-33 | Closed |
+| REV-B-03 | gcal.js | 구글 이메일을 기기 저장소에 남김 (NFR-SEC-003) | Major | CR-05에서 저장 제거, UT-B-29\~31 | Closed |
+| REV-B-04 | backup.js | 덮어쓰기 확인에 삭제될 건수 없음 (FUN-043) | Minor | DEF-B-01 수정, PR #56 | Closed |
+| REV-B-05 | process·alert·backup·gcal | `innerHTML`에 사용자 입력(품목명 등)이 들어가는 곳 점검 | Info | 모두 `esc`/`escapeHtml` 처리 확인, 조치 없음 | Closed |
+| REV-B-06 | alert.js | 앱이 닫혀 있으면 알림이 오지 않음 | Info | R1 범위(정해진 시각 푸시는 R2)로 Known Issue 기록 | Open (R2) |
+
+검토 방법: AI(Claude)가 MOD-B 소스와 요구사항을 대조해 지적을 만들고, 이지선이 코드·시험으로 각 지적을 확인해 판정했다. MOD-B 관련 PR(#54·56·58·61)은 이정남이 머지했다. GitHub 리뷰 승인 기록은 [Reviewer 활동 기록](../review/reviewer-activity-ljs.md) 참조.
+
+## 11. 변경 이력
 
 | 버전 | 일자 | 내용 | 작성 |
 | --- | --- | --- | --- |
@@ -131,3 +175,4 @@ MOD-B 단위시험 32건이 모두 Pass다(1차 26건 Pass, 결함 2건 수정 �
 | v0.2 | 2026-12-10 | DEF-B-01 수정(backup.js) 후 UT-B-25 재시험 Pass. DEF-B-02 담당을 이정남(storage.js)으로 정리 | 이지선 |
 | v1.0 | 2026-12-10 | DEF-B-02 수정(PR #55, 이정남) 반영 후 전체 재시험 28/28 Pass. 결함 2건 종료 | 이지선 |
 | v1.1 | 2026-12-12 | CR-05(구글 캘린더 연동) 시험 UT-B-29\~32 추가, 32/32 Pass | 이지선 |
+| v1.2 | 2026-12-12 | v1.5.0: UT-B-33(.ics 줄 접기) 추가 33/33 Pass. LITE-05B 필수 항목 보완 — Release Note, Dependency List, 실행 방법, 검토 기록(REV-B) | 이지선 |

@@ -10,7 +10,7 @@
 | 점수 원본 | [evaluation-scorecard.csv](evaluation-scorecard.csv) → 계산 [`tools/oss/sensitivity.py`](../../tools/oss/sensitivity.py) |
 | 후속 문서 | [민감도 분석](sensitivity-analysis.md), [최종선정서](final-oss-selection.md), [ADR](../adr/) |
 | 평가자 | A: 이지선 / B: AI-Reviewer (독립 실행 AI, 점수 뺀 근거만 제공) → 합의 점수 (7장) |
-| 문서 버전 | v1.1 |
+| 문서 버전 | v1.2 |
 | 기준일 | 2026-12-12 |
 
 > **최종 점수는 7.3장의 A·B 합의 점수**다. 6장은 평가자 A의 점수와 근거(설명용)이다.
@@ -43,7 +43,27 @@ P = 통과, F = 탈락, C = 조건부 통과, 표준 = 브라우저 표준 API�
 | | ical-generator 11.1.4 | P (LICENSE) | P (LIC-09) | P (ESM) | P | P (커밋 2026-12) | P (릴리스 2026-11) | P | P (0건) | 통과 |
 | | ical.js 2.2.1 | P (LICENSE) | P (LIC-10, 파일 단위 MPL 의무) | P | P | P (커밋 2026-11) | P (릴리스 2025-08) | P | P (0건) | 통과 |
 
-**G5 메모:** GitHub API·웹 화면에 접근할 수 없는 환경에서 조사해, Archive 여부는 "최근 6개월 내 커밋이 있음"을 대리 지표로 판정했다(보관된 저장소에는 새 커밋을 올릴 수 없음). Reviewer가 저장소 화면에서 "This repository has been archived" 배너가 없는지 최종 확인한다.
+**G5 확인 (12/12 추가):** 공식 저장소 16곳의 GitHub 화면을 열어 "This repository has been archived" 표시가 **모두 없음**을 확인했다. 열람한 화면은 웹 조회 도구가 보관한 사본(수집일 2026-10-08\~12-02)이라, 수집일 이후에 새 커밋이 있는지(보관된 저장소는 커밋 불가)도 함께 확인했다. 16곳 중 10곳은 수집일 뒤에도 커밋이 있어 현재도 보관 상태가 아니다. 나머지 6곳(zxing-js/library, idb, localForage, workbox, tesseract.js, ical.js)은 수집일 기준으로만 확인된 것이라, 최종보고서 제출 직전에 브라우저로 한 번 더 확인한다. html5-qrcode와 localForage는 이미 G6로 탈락한 후보라 결과에 영향이 없다.
+
+| 저장소 | 보관 표시 | 화면 수집일 | 마지막 커밋 (4장 Long List) | 판정 |
+|---|---|---|---|---|
+| zxing-js/library | 없음 ("Maintenance Mode Only" 공지만) | 11-16 | 2026-04-29 | P |
+| Sec-ant/zxing-wasm | 없음 | 10-27 | 2026-12-11 | P |
+| ericblade/quagga2 | 없음 | 09-24 | 2026-12-01 | P |
+| mebjas/html5-qrcode | 없음 (유지보수 모드 공지) | 10-27 | 2026-12-06 | P (G6 탈락) |
+| jakearchibald/idb | 없음 | 11-23 | 2026-10-06 | P |
+| dexie/Dexie.js | 없음 | 11-03 | 2026-12-08 | P |
+| localForage/localForage | 없음 | 11-03 | 2024-07-30 | P (G6 탈락) |
+| vuejs/core | 없음 | 11-05 | 2026-12-10 | P |
+| preactjs/preact | 없음 | 11-16 | 2026-12-07 | P |
+| react/react (구 facebook/react) | 없음 | 11-08 | 2026-12-11 | P |
+| GoogleChrome/workbox | 없음 (관리 주체 이관 공지) | 10-31 | 2026-09-02 | P |
+| vite-pwa/vite-plugin-pwa | 없음 | 10-25 | 2026-12-01 | P |
+| naptha/tesseract.js | 없음 ("Maintained" 배지) | 12-02 | 2026-05-16 | P |
+| adamgibbons/ics | 없음 | 10-12 | 2026-12-10 | P |
+| sebbo2002/ical-generator | 없음 | 10-08 | 2026-12-09 | P |
+| kewisch/ical.js | 없음 | 11-12 | 2026-11-06 | P |
+
 
 **Gate 결과:** 21개 중 **탈락 2개**(html5-qrcode, localForage — 둘 다 G6), 조건부 2개(ZXing G6, tesseract.js G7), 통과 17개.
 
@@ -323,7 +343,7 @@ zxing-wasm, Quagga2, Workbox 등 미채택 후보는 PoC를 하지 않았다. �
 | F-3 | 운용개념서 5.2절 "IndexedDB" 표기 정정 | 이지선 | 12/12 | **완료** (OCD v1.0.1) |
 | F-4 | README OSS 고지 절, 앱 LICENSE(MIT) | 이지선 | 12/12 | **완료** |
 | F-5 | OA-4·OA-6 결정과 ADR 승인 | 이지선 (역할 조정으로 PO 결정 대행) | 12/12 | **완료** (ADR-001\~005) |
-| F-6 | G5 Archive 여부를 저장소 화면에서 최종 확인 | 이지선 | 12/14 | **남음** — 2장 G5 메모. 브라우저로 공식 저장소 16곳 확인 |
+| F-6 | G5 Archive 여부를 저장소 화면에서 최종 확인 | 이지선 | 12/12 | **완료** — 16곳 모두 보관 표시 없음 (2장 G5 확인) |
 | F-7 | 사후 평가·기준 변경·AI 채점 편향 가능성을 회고에 기록 | 전원 | 12/17 | 남음 — Issue #10 |
 
 ## 10. 검토 및 승인
@@ -340,4 +360,5 @@ zxing-wasm, Quagga2, Workbox 등 미채택 후보는 PoC를 하지 않았다. �
 |---|---|---|---|
 | v0.1 | 2026-12-10 | 최초 작성. 4개 영역 R1 평가, OCR R2 예비평가 | 이지선 |
 | v1.0 | 2026-12-12 | 평가기준서 v1.0 적용: Gate 8개 판정표, LIC 판정, 요구사항별 근거 기록표, PoC 결과표, 0\~5점 8영역 채점, OA-4 3번째 후보(vite-plugin-pwa)·OA-6 캘린더 파일 영역 추가, html5-qrcode·localForage G6 탈락, 2인 채점 절차 | 이지선 |
+| v1.2 | 2026-12-12 | G5 Archive 확인 완료(16곳 보관 표시 없음), F-6 완료 | 이지선 |
 | v1.1 | 2026-12-12 | 평가자 B(AI-Reviewer) 독립 채점, 1점 초과 5칸 조정, 합의 점수로 최종 결과 확정(OA-4 1위가 sw.js로 바뀜), 후속 조치 상태 갱신 | 이지선 |

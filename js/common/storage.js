@@ -9,6 +9,7 @@
  *   name:       '우유 1L',        // 필수
  *   category:   '유제품',         // 선택 (data/foods.js 분류)
  *   barcode:    '8801115114154', // 선택 (바코드 등록 시)
+ *   source:     '가상 상품 DB',   // 선택: 상품 정보 출처 (DAT-007, v1.5.0)
  *   quantity:   1,               // 0보다 큰 숫자
  *   unit:       '개',
  *   storage:    '냉장',           // '냉장' | '냉동' | '실온'
@@ -109,6 +110,7 @@ window.FM = window.FM || {};
       name: String(input.name || '').trim(),
       category: input.category || (FM.util.findFood(input.name) || {}).category || '',
       barcode: input.barcode || '',
+      source: input.source || '',          // DAT-007: 상품 정보 출처 (v1.5.0, 바코드 등록 시)
       quantity: Number(input.quantity) > 0 ? Number(input.quantity) : 1,
       unit: input.unit || '개',
       storage: STORAGES.indexOf(input.storage) >= 0 ? input.storage : '냉장',
@@ -132,6 +134,9 @@ window.FM = window.FM || {};
   /* ---------- 공개 함수 (FM.store) ---------- */
   const store = {
     STORAGES: STORAGES,
+
+    /** 필수값 검사만 (저장 전 확인용, v1.5.0). 문제 있으면 메시지, 없으면 null */
+    validate: function (input) { return validate(input); },
 
     /* --- 식재료 --- */
 

@@ -320,6 +320,16 @@
   "note": ""
  },
  {
+  "id": "UT-B-33",
+  "group": "UT-B",
+  "title": ".ics 긴 줄 접기 (한글 포함 75바이트 이하)",
+  "req": "INT-013, RFC 5545 3.1",
+  "expected": "모든 줄 75바이트 이하, 펼치면 SUMMARY에 품목명 그대로",
+  "actual": "최대 75바이트, 초과 0줄, 펼친 SUMMARY에 품목명=True",
+  "result": "Pass",
+  "note": ""
+ },
+ {
   "id": "ENV",
   "group": "UT-B",
   "title": "시험 중 자바스크립트 오류",

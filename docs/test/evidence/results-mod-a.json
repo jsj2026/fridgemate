@@ -75,7 +75,7 @@
   "title": "빈칸(품목명) 빨간 강조 + 커서 이동 + 안내",
   "req": "FUN-010, FUN-055",
   "expected": "품목명 칸 강조, 커서가 품목명 칸, 안내에 \"품목명\"",
-  "actual": "강조=['reg-name'], 커서=reg-name, 안내=' · 500g\n빨간 칸(품목명)을 직접 입력해 주세요.'",
+  "actual": "강조=['reg-name'], 커서=reg-name, 안내='이터 (실제 상품·브랜드 아님, NFR-OSS-005)'",
   "result": "Pass",
   "note": ""
  },
@@ -170,12 +170,102 @@
   "note": "OCR(FUN-017~021)은 CR-04로 R2 이월, 시험 대상 아님"
  },
  {
+  "id": "UT-A-23",
+  "group": "UT-A",
+  "title": "품목명 입력 시 사전 제안 최대 5개 (앞부분 일치 먼저)",
+  "req": "FUN-014",
+  "expected": "'우'가 들어간 품목 7개 중 5개 이하, 앞부분 일치가 먼저",
+  "actual": "제안 5개: ['우유', '우동면', '우엉', '새우', '저지방 우유']",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-A-24",
+  "group": "UT-A",
+  "title": "제안 선택 → 품목명·분류·보관 위치·소비기한 기본값 + 안내",
+  "req": "FUN-014, FUN-015",
+  "expected": "우유/유제품/냉장/2026-12-19, 제안 닫힘",
+  "actual": "우유/유제품/냉장/2026-12-19, 안내='사전 기본값 (우유): 냉장 · 권장 7일 (참고값이에…', 제안 닫힘=True",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-A-25",
+  "group": "UT-A",
+  "title": "사전에 없는 품목은 분류의 대표 보관 위치·권장 기간으로 기본값",
+  "req": "FUN-015",
+  "expected": "반찬 대표값 냉장·14일 → 2026-12-26",
+  "actual": "냉장/2026-12-26",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-A-26",
+  "group": "UT-A",
+  "title": "직접 고친 소비기한은 분류·사전 기본값으로 덮어쓰지 않음",
+  "req": "FUN-015, FUN-055",
+  "expected": "소비기한 2027-01-31 유지",
+  "actual": "소비기한 2027-01-31",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-A-27",
+  "group": "UT-A",
+  "title": "이름 없는 바코드 상품에 입력한 이름을 기억 → 다음 스캔에 자동 채움",
+  "req": "FUN-011",
+  "expected": "저장 후 상품명 캐시 '우리 동네 과자'(사용자 입력), 다시 스캔 시 품목명 채움·빨간 칸 아님·'지난번' 안내",
+  "actual": "캐시=('우리 동네 과자', '사용자 입력'), 다시 스캔 품목명='우리 동네 과자', 강조=[], 안내에 '지난번'=True",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-A-28",
+  "group": "UT-A",
+  "title": "같은 바코드 재료가 있으면 선택 창 → \"수량 더하기\"",
+  "req": "FUN-012",
+  "expected": "선택 창 표시, 재료 1개·수량 2팩",
+  "actual": "재료 [['한우 등심 구이용', 2, '팩']]",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-A-29",
+  "group": "UT-A",
+  "title": "같은 바코드 선택 창 → \"새로 추가\"는 별도 재료로 저장",
+  "req": "FUN-012",
+  "expected": "같은 바코드 재료 2개",
+  "actual": "2개",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-A-30",
+  "group": "UT-A",
+  "title": "같은 바코드 선택 창 취소 → 저장 안 됨, 입력값 유지",
+  "req": "FUN-012",
+  "expected": "재료 2개 그대로, 품목명 유지",
+  "actual": "2개, 품목명=한우 등심 구이용",
+  "result": "Pass",
+  "note": ""
+ },
+ {
+  "id": "UT-A-31",
+  "group": "UT-A",
+  "title": "바코드 상품 정보 출처를 재료에 저장하고 상세 화면에 표시",
+  "req": "DAT-007",
+  "expected": "source='가상 상품 DB — …', 상세 화면에 '정보 출처'",
+  "actual": "source='가상 상품 DB — FridgeMate 팀 자체 가상 …', 상세에 '정보 출처'=True",
+  "result": "Pass",
+  "note": ""
+ },
+ {
   "id": "UT-A-18",
   "group": "UT-A",
   "title": "가짜 카메라 EAN-13 라벨 3종 → ZXing 인식 → 폼 반영",
   "req": "FUN-007, INT-002, NFR-PERF-002",
   "expected": "3개 모두 번호 일치, 엔진=ZXing, 각 10초 이내",
-  "actual": "NORMAL: 2001000000012 ZXing 0.25초; MISSING_EXPIRY: 2002000000019 ZXing 0.24초; MISSING_NAME: 2003000000016 ZXing 0.34초",
+  "actual": "NORMAL: 2001000000012 ZXing 0.22초; MISSING_EXPIRY: 2002000000019 ZXing 0.23초; MISSING_NAME: 2003000000016 ZXing 0.22초",
   "result": "Pass",
   "note": "헤드리스 Chromium(BarcodeDetector 없음) → 아이폰 Safari와 같은 ZXing 경로"
  },

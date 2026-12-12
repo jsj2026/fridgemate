@@ -283,6 +283,102 @@ with sync_playwright() as p:
     rec('UT-A-17', '"소비기한 직접 입력" 버튼 → 날짜 칸으로 이동 (OCR은 R2)', 'FUN-022, CR-04',
         '날짜 칸 포커스, 촬영 창 안 열림, FM.ocr.start 미구현(null)', f"포커스={focus}, 창 열림={sheet_open}, ocr.start=null:{ocr_null}",
         focus == 'reg-date' and not sheet_open and ocr_null, 'OCR(FUN-017~021)은 CR-04로 R2 이월, 시험 대상 아님')
+
+    # ================= 1-2부: v1.5.0 추가 기능 (FUN-011·012·014·015, DAT-007) =================
+    page.evaluate('FM.store.resetAll()'); page.reload(); page.wait_for_load_state('networkidle'); to_register(page)
+
+    # UT-A-23 자동완성 최대 5개, 앞부분 일치 우선 (FUN-014)
+    page.fill('#reg-name', ''); page.type('#reg-name', '우'); page.wait_for_timeout(150)
+    opts = page.evaluate("[...document.querySelectorAll('#reg-suggest [data-name]')].map(b => b.dataset.name)")
+    total = page.evaluate("(window.FM_FOODS||[]).filter(f => f.name.indexOf('우') >= 0).length")
+    heads = [o.startswith('우') for o in opts]
+    shot(page, 'ut-a-23-suggest')
+    rec('UT-A-23', '품목명 입력 시 사전 제안 최대 5개 (앞부분 일치 먼저)', 'FUN-014',
+        f"'우'가 들어간 품목 {total}개 중 5개 이하, 앞부분 일치가 먼저", f"제안 {len(opts)}개: {opts}",
+        0 < len(opts) <= 5 and total >= len(opts) and heads == sorted(heads, reverse=True))
+
+    # UT-A-24 제안 고르기 → 이름·분류·보관 위치·소비기한 기본값 (FUN-014·015)
+    first = opts[0]
+    f = page.evaluate(f"FM.util.findFood({json.dumps(first)})")
+    page.click(f'#reg-suggest [data-name="{first}"]'); page.wait_for_timeout(150)
+    v = form_values(page); cat = page.input_value('#reg-category'); hint = page.inner_text('#reg-default-hint')
+    exp_f = page.evaluate(f"FM.util.addDays({f['days']})")
+    rec('UT-A-24', '제안 선택 → 품목명·분류·보관 위치·소비기한 기본값 + 안내', 'FUN-014, FUN-015',
+        f"{first}/{f['category']}/{f['storage']}/{exp_f}, 제안 닫힘", f"{v['name']}/{cat}/{v['storage']}/{v['date']}, 안내='{hint[:30]}…', 제안 닫힘={page.is_hidden('#reg-suggest')}",
+        v['name'] == first and cat == f['category'] and v['storage'] == f['storage'] and v['date'] == exp_f and page.is_hidden('#reg-suggest') and '참고값' in hint)
+
+    # UT-A-25 사전에 없는 품목 + 분류 선택 → 분류 대표값 (FUN-015)
+    page.evaluate('FM.store.resetAll()'); page.reload(); page.wait_for_load_state('networkidle'); to_register(page)
+    page.fill('#reg-name', '엄마표 장조림'); page.dispatch_event('#reg-name', 'change')
+    page.select_option('#reg-category', '반찬'); page.wait_for_timeout(150)
+    d = page.evaluate("FM._modules.register._categoryDefault('반찬')")
+    v = form_values(page)
+    exp_c = page.evaluate(f"FM.util.addDays({d['days']})")
+    rec('UT-A-25', '사전에 없는 품목은 분류의 대표 보관 위치·권장 기간으로 기본값', 'FUN-015',
+        f"반찬 대표값 {d['storage']}·{d['days']}일 → {exp_c}", f"{v['storage']}/{v['date']}", v['storage'] == d['storage'] and v['date'] == exp_c)
+
+    # UT-A-26 사용자가 고친 날짜는 기본값으로 덮어쓰지 않음 (FUN-015·055)
+    page.fill('#reg-date', '2027-01-31'); page.select_option('#reg-category', '유제품'); page.wait_for_timeout(100)
+    page.fill('#reg-name', '우유'); page.dispatch_event('#reg-name', 'change'); page.wait_for_timeout(100)
+    v = form_values(page)
+    rec('UT-A-26', '직접 고친 소비기한은 분류·사전 기본값으로 덮어쓰지 않음', 'FUN-015, FUN-055',
+        '소비기한 2027-01-31 유지', f"소비기한 {v['date']}", v['date'] == '2027-01-31')
+
+    # UT-A-27 바코드 상품명 기억 (FUN-011): 이름 없는 상품에 이름 입력 → 저장 → 다시 스캔하면 자동 채움
+    page.evaluate('FM.store.resetAll()'); page.reload(); page.wait_for_load_state('networkidle'); to_register(page)
+    def scan(code):
+        page.click('#reg-barcode'); page.wait_for_selector('#bc-code')
+        page.fill('#bc-code', code); page.click('#bc-manual button[type=submit]')
+        page.wait_for_selector('#reg-barcode-info:not([hidden])'); page.wait_for_timeout(100)
+    scan('2003000000016')
+    page.fill('#reg-name', '우리 동네 과자'); page.click('#reg-form button[type=submit]'); page.wait_for_timeout(300)
+    cache = page.evaluate("FM.store.getProduct('2003000000016')")
+    to_register(page); scan('2003000000016')
+    v = form_values(page)
+    shot(page, 'ut-a-27-learned-name')
+    rec('UT-A-27', '이름 없는 바코드 상품에 입력한 이름을 기억 → 다음 스캔에 자동 채움', 'FUN-011',
+        "저장 후 상품명 캐시 '우리 동네 과자'(사용자 입력), 다시 스캔 시 품목명 채움·빨간 칸 아님·'지난번' 안내",
+        f"캐시={cache and (cache['name'], cache['source'])}, 다시 스캔 품목명='{v['name']}', 강조={v['missing']}, 안내에 '지난번'={'지난번' in v['info']}",
+        bool(cache) and cache['name'] == '우리 동네 과자' and cache['source'] == '사용자 입력' and v['name'] == '우리 동네 과자'
+        and 'reg-name' not in v['missing'] and '지난번' in v['info'])
+
+    # UT-A-28 같은 바코드 → 수량 더하기 (FUN-012)
+    page.evaluate('FM.store.resetAll()'); page.reload(); page.wait_for_load_state('networkidle'); to_register(page)
+    scan('2001000000012'); page.click('#reg-form button[type=submit]'); page.wait_for_timeout(300)
+    to_register(page); scan('2001000000012')
+    page.click('#reg-form button[type=submit]'); page.wait_for_selector('[data-merge]')
+    shot(page, 'ut-a-28-same-barcode')
+    page.click('[data-merge]'); page.wait_for_timeout(300)
+    items = page.evaluate("FM.store.getItems().map(i => [i.name, i.quantity, i.unit])")
+    rec('UT-A-28', '같은 바코드 재료가 있으면 선택 창 → "수량 더하기"', 'FUN-012',
+        '선택 창 표시, 재료 1개·수량 2팩', f"재료 {items}", items == [['한우 등심 구이용', 2, '팩']])
+
+    # UT-A-29 같은 바코드 → "새로 추가"
+    to_register(page); scan('2001000000012')
+    page.click('#reg-form button[type=submit]'); page.wait_for_selector('[data-new]')
+    page.click('[data-new]'); page.wait_for_timeout(300)
+    n = page.evaluate("FM.store.getItems().filter(i => i.barcode === '2001000000012').length")
+    rec('UT-A-29', '같은 바코드 선택 창 → "새로 추가"는 별도 재료로 저장', 'FUN-012', '같은 바코드 재료 2개', f'{n}개', n == 2)
+
+    # UT-A-30 선택 창 취소 → 저장 안 됨, 폼 유지
+    to_register(page); scan('2001000000012')
+    page.click('#reg-form button[type=submit]'); page.wait_for_selector('[data-cancel]')
+    page.click('[data-cancel]'); page.wait_for_timeout(200)
+    n2 = page.evaluate("FM.store.getItems().filter(i => i.barcode === '2001000000012').length")
+    kept = page.input_value('#reg-name')
+    rec('UT-A-30', '같은 바코드 선택 창 취소 → 저장 안 됨, 입력값 유지', 'FUN-012', '재료 2개 그대로, 품목명 유지', f'{n2}개, 품목명={kept}',
+        n2 == 2 and kept == '한우 등심 구이용')
+
+    # UT-A-31 상품 정보 출처 저장·표시 (DAT-007)
+    src = page.evaluate("FM.store.getItems()[0].source")
+    page.evaluate("FM.showTab('list')"); page.wait_for_timeout(200)
+    page.evaluate("FM.process.open(FM.store.getItems()[0].itemId)")
+    page.wait_for_timeout(300)
+    sheet = page.inner_text('#sheet-area')
+    rec('UT-A-31', '바코드 상품 정보 출처를 재료에 저장하고 상세 화면에 표시', 'DAT-007',
+        "source='가상 상품 DB — …', 상세 화면에 '정보 출처'", f"source='{(src or '')[:30]}…', 상세에 '정보 출처'={'정보 출처' in sheet}",
+        (src or '').startswith('가상 상품 DB') and '정보 출처' in sheet)
+    page.evaluate('FM.util.closeSheet()')
     ctx.close(); b.close()
 
     # ================= 2부: 가짜 카메라 + ZXing 인식 =================

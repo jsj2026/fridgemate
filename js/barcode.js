@@ -34,6 +34,7 @@
   let dbPromise = null;
 
   /* ---------- 가상 DB ---------- */
+  let dbSourceName = '';
   function loadDb() {
     if (dbPromise) return dbPromise;
     dbPromise = new Promise(function (resolve, reject) {
@@ -44,6 +45,7 @@
           clearTimeout(timer);
           const map = {};
           (data.products || []).forEach(function (p) { map[p.barcode] = p; });
+          dbSourceName = data.source || '';   // DAT-007 출처 (v1.5.0)
           resolve(map);
         })
         .catch(function (e) { clearTimeout(timer); reject(e); });
@@ -80,7 +82,8 @@
       quantity: p.quantity != null ? p.quantity : '',
       unit: p.unit || '',
       weightG: p.weightG != null ? p.weightG : null,
-      testCase: p.testCase || ''
+      testCase: p.testCase || '',
+      source: '가상 상품 DB' + (dbSourceName ? ' — ' + dbSourceName : '')   // DAT-007 (v1.5.0)
     });
     r.missing = ['name', 'expiryDate', 'quantity', 'unit', 'storage'].filter(function (k) { return r[k] === ''; });
     return r;

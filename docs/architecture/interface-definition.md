@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 | v1.2 (최종, 앱 v1.4.3 기준) |
+| 버전 | v1.3 (최종, 앱 v1.5.0 기준) |
 | 작성 | 이정남 |
 | 기준 코드 | main 브랜치 `js/common/storage.js`, `js/common/utils.js`, 각 모듈 파일 |
 | 관련 문서 | [체계 구성도](system-configuration.md), 모듈 설계서 (docs/design/), [통합 시험 기록](../integration/integration-test-record.md) |
@@ -57,8 +57,9 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | `getHistory()` | - | 이력 배열 | process | - |
 | `getSettings()` | - | 설정 | alert, settings, utils | - |
 | `saveSettings(patch)` | 바꿀 설정만 | 저장된 설정 | settings, alert (MOD-B) | `settings:changed` |
-| `getProduct(barcode)` | 바코드 번호 | 상품 정보 또는 null (30일 캐시) | barcode (MOD-A) | - |
-| `saveProduct(barcode, p)` | `{name, category, source}` | - | barcode (MOD-A) | - |
+| `getProduct(barcode)` | 바코드 번호 | 상품 정보 또는 null (30일 캐시, `source:'사용자 입력'`은 기한 없음) | register (MOD-A, v1.5.0) | - |
+| `saveProduct(barcode, p)` | `{name, category, source}` | - | register (MOD-A, v1.5.0 FUN-011) | - |
+| `validate(input)` | 재료 입력값 | 오류 메시지 또는 null (저장하지 않고 검사만) | register (MOD-A, v1.5.0 FUN-012 확인 창 전) | - |
 | `exportAll()` | - | 백업 객체 | backup (MOD-B) | - |
 | `importAll(data, mode)` | 백업 객체, `'merge'` 또는 `'replace'` | `{ok}` / `{ok:false, error}` (실패 시 기존 데이터 유지) | backup (MOD-B) | `items:changed`, `settings:changed` |
 
@@ -100,6 +101,7 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | name | 문자열 | O | 품목명 |
 | category | 문자열 | | data/foods.js 분류 |
 | barcode | 문자열 | | 바코드 등록 시 |
+| source | 문자열 | | 상품 정보 출처 (DAT-007, v1.5.0). 예: `가상 상품 DB — …`, `사용자 입력 (이 기기에 기억한 상품명)`. 직접 입력이면 빈 문자열 |
 | quantity | 숫자 | O | 0보다 큼 |
 | unit | 문자열 | | `개, g, ml, 봉, 팩, 통, 병, 마리` (등록 화면 목록, v1.3.0). g·ml이면 수량 칸 이름이 "양"으로 바뀜 |
 | storage | 문자열 | O | `냉장`, `냉동`, `실온` |
@@ -112,11 +114,11 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | 형식 | 칸 |
 | --- | --- |
 | 처리 이력 | `historyId, itemId, name, type('소비' \| '폐기'), quantity, processedAt` + 선택 `unit, storage, expiryDate, before, after, putBack` (1년 지난 이력은 정리). 입력은 `type` 또는 `action` 모두 받음 (DEF-01 수정, PR #46) |
-| 바코드 조회 결과 (v1.1 확장) | `barcode, name, category, brand, volume, storage, expiryDate, quantity, unit, weightG, testCase` (없는 값은 빈 문자열) + `found`(DB에 있음), `missing`(직접 입력해야 할 칸 목록), `reason`(`'ok'` \| `'not-found'` \| `'db-error'`). register.js는 `missing` 칸을 빨간색으로 표시 (FUN-055) |
+| 바코드 조회 결과 (v1.1 확장) | `barcode, name, category, brand, volume, storage, expiryDate, quantity, unit, weightG, testCase` (없는 값은 빈 문자열) + `found`(DB에 있음), `missing`(직접 입력해야 할 칸 목록), `reason`(`'ok'` \| `'not-found'` \| `'db-error'`), `source`(v1.5.0, DB에 있을 때 출처 문구). register.js는 `missing` 칸을 빨간색으로 표시 (FUN-055) |
 | 내장 가상 상품 DB (DAT-013) | `data/demo-products.json`: `products[]` = `barcode, productName, brand, category, volume, storageType, demoExpiryDate, shelfLifeDays, quantity, unit, weightG, testCase` (팀 자체 가상 데이터 100개) |
 | 설정 | `soonDays`(임박 기준일, 기본 3, 1\~7 — 저장·복원 때 범위 밖이면 1\~7로 맞춤, DEF-B-02), `notify`(단말 알림 켜짐), `lastNotified`(마지막 알림 날짜) |
 | 설정 · 캘린더 연동 (CR-05, DAT-014) | `gcalLinked`(연결 여부), `gcalDemo`(시연 모드), `gcalLastSync`(마지막 동기화 시각), `gcalDemoEvents`(시연용 가상 일정), `gcalClientId`(R2용 OAuth 클라이언트 ID). **이메일·액세스 토큰은 저장하지 않는다** (NFR-SEC-003) |
-| 상품 정보 캐시 | `barcode, name, category, source, fetchedAt` — 저장소 함수는 있으나 R1 바코드 모듈은 사용하지 않음 (FUN-011 미구현) |
+| 상품 정보 캐시 | `barcode, name, category, source, fetchedAt` — v1.5.0부터 register.js가 사용자가 입력한 상품명을 `source:'사용자 입력'`으로 저장하고 다음 스캔에 채움 (FUN-011). 백업 파일에는 포함되지 않음 |
 | 백업 파일 | `app: 'FridgeMate', schemaVersion, exportedAt, items, history, settings` (파일명 `fridgemate-backup-YYYYMMDD.json`) |
 
 소비 완료·폐기 처리는 식재료를 목록에서 삭제(`removeItem`)하거나 수량을 줄이고(`updateItem`), 처리 내용을 이력(`addHistory`)으로 남긴다. 백업 합치기(`merge`)는 같은 `itemId`·`historyId`를 건너뛰어 중복이 생기지 않는다.
@@ -148,5 +150,6 @@ FridgeMate의 세 모듈(MOD-A, MOD-B, MOD-C)은 서로의 내부를 직접 고�
 | v1.0 | 11/29 | 실제 구현에 맞춰 정정. 공통 기반(PR #20)이 먼저 구현되면서 통신은 "공통 저장소 함수 + 이벤트" 방식, 저장은 localStorage로 단순화됨. 필드명(`itemId`, `storage`), 상태 5단계, 설정 칸, 처리 방식(삭제 + 이력)을 코드 기준으로 정정. 미연결 인터페이스(`items:batch`, `fm:filter`, MOD-A 공개 함수)를 상태와 Issue로 표시 | Issue #33, 통합 시험 기록 |
 | v1.1 | 12/6 | 바코드 결과를 `{barcode, name, category}`에서 소비기한·수량·단위·보관·`missing`·`reason`까지 확장(PR #44), 이력 입력에 `action`·다시 넣기 정보 추가(PR #46), OCR은 R2 이월. 통합시험에서 코드와 정의서 차이(CHG-01)와 이력 종류 결함(DEF-01)을 찾아 정의서를 코드 기준으로 갱신 | 통합 시험 기록 v1.1 CHG-01, DEF-01 |
 | v1.2 | 12/12 | 최종 구현 반영: 구글 캘린더 모듈(gcal, PR #52)과 설정 칸, 시연 데이터(demo, PR #51), `FM.VERSION`(PR #50), 단위 목록(g·ml), 설정 `soonDays` 범위 맞춤(DEF-B-02, PR #55). OCR 함수는 화면에서 더 이상 부르지 않음 | 통합 시험 49/49 Pass (12/12), MOD-B 단위시험 기록 |
+| v1.3 | 12/12 | CR-05: 캘린더 설정 칸(`gcalDemo` 등, 이메일·토큰 저장 안 함). 앱 v1.5.0: 재료에 `source` 칸(DAT-007), 바코드 결과에 `source`, `FM.store.validate` 공개, 상품 정보 캐시를 MOD-A가 사용(FUN-011). 모두 선택 칸 추가라 기존 데이터·백업과 호환 | CR-05, 요구사항 관리표 v1.4 |
 
 **설계 변경 사유**: R1은 서버 없이 한 브라우저에서만 동작하므로, 별도 메시지 버스 없이 공통 저장소 함수와 이벤트만으로 모듈을 분리할 수 있다. 모든 저장을 `FM.store` 한 곳으로 모으고 변경을 이벤트로 알리는 방식이 같은 목적(모듈 간 직접 의존 제거, 데이터 형식 통일)을 더 적은 코드로 달성한다.
