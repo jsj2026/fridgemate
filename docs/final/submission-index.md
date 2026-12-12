@@ -51,7 +51,7 @@
 | 실행 (앱) | **https://jsj2026.github.io/fridgemate/** — 휴대폰·PC 브라우저에서 바로 실행, 설치 불필요. 설정 탭 "🧪 시연용 데이터 불러오기"를 누르면 샘플 식재료로 시작 |
 | GitHub 저장소 | **https://github.com/jsj2026/fridgemate** |
 | 열람 권한 | **공개(Public) 저장소**라 로그인 없이 누구나 열람 가능 (tbchoi14@khu.ac.kr 포함) |
-| 앱 버전 | v1.5.0 (2026-12-12, R1) — 목록 탭 맨 아래에 표시 |
+| 앱 버전 | v1.5.0 (2026-12-12, R1) — 목록 탭 맨 아래에 표시. 최종 제출 시점은 Git 태그 [`release-r1`](https://github.com/jsj2026/fridgemate/tree/release-r1) |
 | 로컬 실행 | 저장소를 받은 뒤 폴더에서 `python -m http.server 8000` → 브라우저에서 `http://localhost:8000` |
 
 ## 4. 시험 결과 및 화면 캡처·구동 영상
