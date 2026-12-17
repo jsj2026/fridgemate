@@ -11,14 +11,15 @@
 | `barcode-app-test/` | 바코드 등록 기능 구현·시험 결과(2026-12-01). 구현 패치(`0001-barcode-feature.patch`), 변경 파일 사본(`changed-files/`), 자동 시험 스크립트(`scan_test.js`, `make_y4m.py`), 시험 화면과 `results.json` |
 | `app-check/` | 앱 동작 확인 기록(2026-11-30, 예비 시험)과 화면 캡처 8장 |
 | `putback-test/` | 꺼낸 식재료 다시 넣기 화면 시험 캡처 |
+| `final-report/` | 최종 과제결과보고서 PDF와 시연 영상 2편 |
 
-## 시연 영상
+## 최종 보고서와 시연 영상
 
-영상 파일은 용량 때문에 저장소에 올리지 않고 드라이브 링크로 공유합니다.
-
-| 영상 | 링크 |
-|---|---|
-| (영상 제목) | (드라이브 링크 추가 예정) |
+| 자료 | 파일 | 내용 |
+|---|---|---|
+| 최종 과제결과보고서 | [final-report/FridgeMate_최종_과제결과보고서.pdf](final-report/FridgeMate_최종_과제결과보고서.pdf) | 지침서 목차 기준 최종 보고서(A4 30쪽) |
+| 시연 영상 ① 바코드 DB 테스트 (약 70초) | [final-report/barcode-db-test-video.mov](final-report/barcode-db-test-video.mov) | 실제 카메라로 가상 DB 바코드 3유형(정상·소비기한 누락·이름 누락)을 인식해 등록 |
+| 시연 영상 ② 도어 디스플레이 + 모듈 (약 1분 44초, 음성 설명) | [final-report/door-display-module-demo.mp4](final-report/door-display-module-demo.mp4) | 실제 앱 화면과 도어 모듈 애니메이션으로 등록·개별 라벨·재계량·사용량 기록 (R2 후보 개념) |
 
 ## 참고
 
