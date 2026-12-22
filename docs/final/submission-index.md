@@ -86,3 +86,7 @@
 | 이정남 | MOD-C 공통 기반·목록·상태·레시피, PO·Scrum Master, 통합·배포 | 개인 업로드 |
 | 이석환 | MOD-A 등록·바코드 | 개인 업로드 |
 | 이지선 | MOD-B 처리·알림·설정·백업 | 개인 업로드 |
+
+## 6. 최종 발표 기록
+
+12/17 개인 발표의 질의응답과 교수님 팀 리뷰: [presentation-review.md](presentation-review.md)
